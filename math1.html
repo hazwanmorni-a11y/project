@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Math Basics • Categorized Library</title>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    body { font-family:sans-serif; background:#f4f4f4; margin:0; padding:20px; }
+    h1 { text-align:center; }
+    h2 { margin-top:24px; color:#333; border-bottom:2px solid #ccc; padding-bottom:4px; }
+    .card { background:#fff; border:1px solid #ccc; border-radius:8px; padding:12px; margin:12px 0; }
+    .formula { font-size:18px; margin:8px 0; }
+    .note { color:#555; font-size:14px; }
+    .calc input { margin:4px; }
+    .result { margin-top:6px; font-weight:bold; color:#0066cc; }
+    #search { display:block; margin:0 auto 20px auto; padding:8px; width:80%; max-width:400px; border-radius:6px; border:1px solid #ccc; }
+    .reset-btn { margin-top:6px; padding:4px 8px; border:1px solid #999; border-radius:6px; background:#eee; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>Math Basics • Categorized Library</h1>
+  <input id="search" type="text" placeholder="Search formulas by name or category...">
+  <div id="grid"></div>
+
+  <script>
+    const FORMULAS = [
+      {id:'percent',title:'Percentage',cat:'Arithmetic',
+        latex:'\\[\\text{Percent} = \\frac{\\text{part}}{\\text{whole}} \\times 100\\%\\]',
+        note:'Find percent that a part represents of the whole.',
+        calc:[{label:'Whole',key:'whole'},{label:'Part',key:'part'}],
+        compute:v=>{const w=+v.whole,p=+v.part;return w?((p/w)*100).toFixed(2)+' %':'—';}},
+
+      {id:'quadratic',title:'Quadratic formula',cat:'Algebra',
+        latex:'\\[x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}\\]',
+        note:'Solutions of ax²+bx+c=0.',
+        calc:[{label:'a',key:'a'},{label:'b',key:'b'},{label:'c',key:'c'}],
+        compute:v=>{const a=+v.a,b=+v.b,c=+v.c;const D=b*b-4*a*c;if(!a)return'—';if(D<0)return'No real roots';return`x₁=${((-b+Math.sqrt(D))/(2*a)).toFixed(2)}, x₂=${((-b-Math.sqrt(D))/(2*a)).toFixed(2)}`;}},
+
+      {id:'circle',title:'Area of circle',cat:'Geometry',
+        latex:'\\[A=\\pi r^{2}\\]',note:'Area of circle with radius r.',
+        calc:[{label:'Radius r',key:'r'}],
+        compute:v=>{const r=+v.r;return r>=0?(Math.PI*r*r).toFixed(2):'—';}},
+
+      {id:'pythagoras',title:'Pythagoras theorem',cat:'Geometry',
+        latex:'\\[a^{2}+b^{2}=c^{2}\\]',
+        note:'In a right triangle, the square of the hypotenuse equals the sum of squares of the legs.',
+        calc:[{label:'Leg a',key:'a'},{label:'Leg b',key:'b'}],
+        compute:v=>{const a=+v.a,b=+v.b;return (isFinite(a)&&isFinite(b)) ? Math.sqrt(a*a+b*b).toFixed(2) : '—';}},
+
+      {id:'mean',title:'Mean (average)',cat:'Statistics',
+        latex:'\\[\\bar{x} = \\frac{\\sum x_i}{n}\\]',note:'Sum of values divided by number.',
+        calc:[{label:'Values (comma-separated)',key:'vals'}],
+        compute:v=>{const arr=v.vals.split(',').map(Number).filter(x=>!isNaN(x));return arr.length?(arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2):'—';}}
+    ];
+
+    const grid=document.getElementById('grid');
+    const search=document.getElementById('search');
+
+    function render(){
+      grid.innerHTML='';
+      const q=search.value.trim().toLowerCase();
+      const grouped={};
+      FORMULAS.forEach(f=>{
+        if(!grouped[f.cat]) grouped[f.cat]=[];
+        grouped[f.cat].push(f);
+      });
+      Object.keys(grouped).forEach(cat=>{
+        const formulas=grouped[cat].filter(f=>{
+          return !q || f.title.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q);
+        });
+        if(!formulas.length) return;
+        const heading=document.createElement('h2');heading.textContent=cat;grid.appendChild(heading);
+        formulas.forEach(f=>{
+          const card=document.createElement('div');card.className='card';
+          card.innerHTML=`<h3>${f.title}</h3><div class="formula">${f.latex}</div><div class="note">${f.note}</div>`;
+          const calc=document.createElement('div');calc.className='calc';
+          f.calc.forEach(field=>{
+            const input=document.createElement('input');input.placeholder=field.label;input.dataset.key=field.key;
+            input.oninput=()=>update();calc.appendChild(input);
+          });
+          const result=document.createElement('div');result.className='result';result.textContent='—';calc.appendChild(result);
+          const reset=document.createElement('button');reset.className='reset-btn';reset.textContent='Reset';
+          reset.onclick=()=>{calc.querySelectorAll('input').forEach(i=>i.value='');update();};
+          calc.appendChild(reset);
+          function update(){const values={};calc.querySelectorAll('input').forEach(i=>values[i.dataset.key]=i.value);result.textContent=f.compute(values);}
+          card.appendChild(calc);grid.appendChild(card);
+        });
+      });
+      if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise();
+    }
+
+    search.oninput=render;
+    render();
+  </script>
+</body>
+</html>
