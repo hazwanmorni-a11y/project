@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baraka Digital Solutions | Get Your Growth Plan</title>
+  <meta name="description" content="Websites, marketing and automation from Baraka Digital Solutions. Tell us about your project and get a tailored growth plan within one business day.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="logo-mark">B</span><span data-brand="name">Baraka Digital Solutions</span></a>
+      <a class="btn btn-primary" href="#start">Get my free plan</a>
+    </div>
+  </header>
+
+  <section class="hero" id="start">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow" data-brand="tagline">Digital growth, built to last.</span>
+        <h1 data-brand="headline">Turn your online presence into a steady stream of customers.</h1>
+        <p class="lead" data-brand="subheadline"></p>
+        <ul class="checks">
+          <li>A free, no-obligation growth plan for your business</li>
+          <li>Clear pricing and timelines, no jargon</li>
+          <li>One team for your website, marketing and automation</li>
+        </ul>
+        <div class="proof">
+          <div><strong>24h</strong><span>Response time</span></div>
+          <div><strong>1 team</strong><span>Strategy to launch</span></div>
+          <div><strong>100%</strong><span>Results-focused</span></div>
+        </div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <form id="lead-form" novalidate>
+          <div class="progress"><span id="bar"></span></div>
+
+          <div class="step active" data-step="1">
+            <div class="step-label">Step 1 of 3</div>
+            <h2>What can we help you with?</h2>
+            <fieldset>
+              <legend>Services you're interested in</legend>
+              <div class="chips" id="services"></div>
+              <div class="err" data-err="services"></div>
+            </fieldset>
+            <div class="actions"><span></span><button type="button" class="btn btn-primary" data-next>Continue →</button></div>
+          </div>
+
+          <div class="step" data-step="2">
+            <div class="step-label">Step 2 of 3</div>
+            <h2>Tell us about the project</h2>
+            <fieldset>
+              <legend>Budget (<span data-brand="currency">USD</span>)</legend>
+              <div class="chips" id="budget"></div>
+              <div class="err" data-err="budget"></div>
+            </fieldset>
+            <fieldset>
+              <legend>When do you want to start?</legend>
+              <div class="chips" id="timeline"></div>
+              <div class="err" data-err="timeline"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Team size</legend>
+              <div class="chips" id="companySize"></div>
+            </fieldset>
+            <div class="actions">
+              <button type="button" class="btn btn-ghost" data-back>← Back</button>
+              <button type="button" class="btn btn-primary" data-next>Continue →</button>
+            </div>
+          </div>
+
+          <div class="step" data-step="3">
+            <div class="step-label">Step 3 of 3</div>
+            <h2>Where should we send your plan?</h2>
+            <div class="grid-2">
+              <div class="field"><label class="lbl" for="name">Your name *</label><input id="name" name="name" type="text" autocomplete="name" required><div class="err" data-err="name"></div></div>
+              <div class="field"><label class="lbl" for="email">Work email *</label><input id="email" name="email" type="email" autocomplete="email" required><div class="err" data-err="email"></div></div>
+              <div class="field"><label class="lbl" for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+              <div class="field"><label class="lbl" for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization"></div>
+            </div>
+            <div class="field"><label class="lbl" for="website">Current website (if any)</label><input id="website" name="website" type="text" placeholder="example.com"></div>
+            <div class="field"><label class="lbl" for="message">Anything else we should know?</label><textarea id="message" name="message" placeholder="Your goals, challenges, examples you like…"></textarea></div>
+            <div class="hp" aria-hidden="true"><label>Leave this empty<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
+            <div class="err" data-err="form"></div>
+            <div class="actions">
+              <button type="button" class="btn btn-ghost" data-back>← Back</button>
+              <button type="submit" class="btn btn-gold" id="submit">Get my growth plan</button>
+            </div>
+            <p class="fine">We'll only use your details to reply to your enquiry. No spam, ever.</p>
+          </div>
+        </form>
+
+        <div class="success" id="success" hidden>
+          <div class="badge">✓</div>
+          <h2>Thank you! We're on it.</h2>
+          <p>We'll review your answers and send a tailored plan within one business day.</p>
+          <p id="success-extra"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="services-band">
+    <div class="wrap">
+      <h2>What we do</h2>
+      <p class="sub">Everything you need to get found, win trust and convert visitors into customers.</p>
+      <div class="svc-grid">
+        <div class="svc"><h3>Websites that sell</h3><p>Fast, mobile-first sites built around a clear path to enquiry.</p></div>
+        <div class="svc"><h3>E-commerce</h3><p>Online stores with smooth checkout, payments and inventory.</p></div>
+        <div class="svc"><h3>SEO & content</h3><p>Rank for the searches your customers actually make.</p></div>
+        <div class="svc"><h3>Paid ads</h3><p>Google and Meta campaigns tracked down to cost per lead.</p></div>
+        <div class="svc"><h3>Automation & CRM</h3><p>Follow-ups, bookings and reporting that run themselves.</p></div>
+        <div class="svc"><h3>Branding</h3><p>A look and voice that makes you the obvious choice.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">From first message to measurable results.</p>
+      <div class="steps-row">
+        <div><h3>Tell us your goals</h3><p>Answer three quick questions. It takes about a minute.</p></div>
+        <div><h3>Get your plan</h3><p>We send a tailored roadmap with scope, timeline and pricing.</p></div>
+        <div><h3>We build & grow</h3><p>Launch, measure and improve with a team that reports in plain numbers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <div><h2>Ready to grow?</h2><p>Your free plan is one minute away.</p></div>
+        <a class="btn btn-gold" href="#start">Start now</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year"></span> <span data-brand="name">Baraka Digital Solutions</span></span>
+      <a id="footer-email" href="#"></a>
+    </div>
+  </footer>
+
+  <a class="wa-float" id="wa" hidden target="_blank" rel="noopener">Chat on WhatsApp</a>
+  <script src="/app.js"></script>
+</body>
+</html>

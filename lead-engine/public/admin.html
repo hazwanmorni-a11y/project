@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lead Dashboard | Baraka</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body { background: var(--bg); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; flex-wrap: wrap; }
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .tile { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .tile .k { font-size: 13px; color: var(--ink-soft); }
+    .tile .v { font-size: 28px; font-weight: 700; margin-top: 2px; }
+    .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .panel h3 { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+    .bar-row { display: grid; grid-template-columns: 90px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; }
+    .bar-row .track { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .bar-row .fill { height: 100%; background: var(--brand); border-radius: 99px; }
+    .bar-row .n { text-align: right; font-variant-numeric: tabular-nums; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .filters input, .filters select { width: auto; padding: 9px 12px; }
+    .filters input[type=search] { flex: 1; min-width: 200px; }
+    .table-wrap { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td.wrap-cell { white-space: normal; min-width: 180px; max-width: 260px; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); background: #fbfaf7; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #fbfaf7; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; color: #fff; text-transform: capitalize; }
+    .g-hot { background: var(--hot); } .g-warm { background: var(--warm); } .g-cool { background: var(--cool); } .g-cold { background: var(--cold); }
+    .status { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; background: var(--gold-soft); color: #6b4e0c; text-transform: capitalize; }
+    .muted { color: var(--ink-soft); }
+    .empty { padding: 40px; text-align: center; color: var(--ink-soft); }
+    dialog { border: 0; border-radius: 18px; padding: 0; width: min(640px, 94vw); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgba(14, 42, 43, .45); }
+    .dlg { padding: 24px; }
+    .dlg h2 { margin: 0 0 4px; }
+    .kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 14px; margin: 16px 0; }
+    .kv dt { color: var(--ink-soft); }
+    .kv dd { margin: 0; word-break: break-word; }
+    .msg { background: var(--bg); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 14px; }
+    .breakdown { font-size: 13px; color: var(--ink-soft); }
+    .dlg-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } .panels { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="/" target="_blank"><span class="logo-mark">B</span><span><span id="brand-name">Baraka</span> · Leads</span></a>
+      <div style="display:flex; gap:8px">
+        <button class="btn btn-ghost" id="refresh">Refresh</button>
+        <a class="btn btn-primary" id="export" href="/api/admin/leads.csv">Export CSV</a>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Total leads</div><div class="v" id="t-total">–</div></div>
+      <div class="tile"><div class="k">Last 7 days</div><div class="v" id="t-7">–</div></div>
+      <div class="tile"><div class="k">Hot leads</div><div class="v" id="t-hot">–</div></div>
+      <div class="tile"><div class="k">Average score</div><div class="v" id="t-avg">–</div></div>
+    </div>
+
+    <div class="panels">
+      <div class="panel"><h3>Pipeline</h3><div id="p-status"></div></div>
+      <div class="panel"><h3>Lead quality</h3><div id="p-grade"></div></div>
+      <div class="panel"><h3>Top sources</h3><div id="p-source"></div></div>
+    </div>
+
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search name, email, company or message…">
+      <select id="f-status"><option value="">All stages</option></select>
+      <select id="f-grade">
+        <option value="">All grades</option><option value="hot">Hot</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cold">Cold</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Received</th><th>Name</th><th>Company</th><th>Services</th><th>Budget</th><th>Score</th><th>Stage</th><th>Source</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>No leads yet. Share your landing page to start collecting them.</div>
+    </div>
+    <p style="height:40px"></p>
+  </div>
+
+  <dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+  <script src="/admin.js"></script>
+</body>
+</html>

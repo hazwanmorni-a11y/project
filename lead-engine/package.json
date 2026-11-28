@@ -1,0 +1,13 @@
+{
+  "name": "baraka-lead-engine",
+  "version": "1.0.0",
+  "description": "Lead capture, qualification and pipeline dashboard for Baraka Digital Solutions",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server.js",
+    "dev": "ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme} node --no-warnings=ExperimentalWarning --watch server.js",
+    "test": "node --no-warnings=ExperimentalWarning --test test/*.test.js"
+  }
+}
