@@ -1,0 +1,37 @@
+# Render Blueprint for the Baraka lead engine.
+# In Render: New + → Blueprint → pick this repo. Render reads this file and creates the service.
+services:
+  - type: web
+    name: baraka-lead-engine
+    runtime: node
+    rootDir: lead-engine
+    # A persistent disk needs a paid instance; on the free plan the leads database is wiped on every deploy or restart.
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: leads-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_FILE
+        value: /var/data/leads.db
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_USER
+        value: admin
+      # Render asks you to type these in when you create the Blueprint.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: BRAND_EMAIL
+        sync: false
+      - key: BRAND_WHATSAPP
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
+      - key: CURRENCY
+        value: USD

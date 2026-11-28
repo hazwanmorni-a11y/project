@@ -47,7 +47,20 @@ If a Google Analytics (`gtag`) or Meta Pixel (`fbq`) snippet is on the page, a s
 
 ## Deploy
 
-Any host that runs Node works (Render, Railway, Fly.io or a VPS). Give it a persistent disk for `data/` (or point `DB_FILE` at one), set `ADMIN_PASSWORD`, and set `TRUST_PROXY=1` on platforms that run the app behind a proxy. Serve it over HTTPS so the dashboard password is never sent in clear text.
+### Render (recommended)
+
+The repo root has a `render.yaml` Blueprint.
+
+1. In Render, click **New + → Blueprint** and connect this GitHub repository.
+2. Render reads `render.yaml` and asks for `ADMIN_PASSWORD` (required), `BRAND_EMAIL`, `BRAND_WHATSAPP` and `WEBHOOK_URL` (optional; leave blank to skip).
+3. Click **Apply**. The first deploy takes a few minutes. Your site is then live at `https://baraka-lead-engine.onrender.com` (or similar) and the dashboard at `/admin`.
+4. Optional: add your own domain under the service's **Settings → Custom Domains**.
+
+The Blueprint uses the paid **Starter** plan with a 1 GB disk, so leads survive deploys and restarts. The free plan has no persistent disk: the database would be wiped on every deploy, restart or spin-down.
+
+### Elsewhere
+
+Any host that runs Node works (Railway, Fly.io or a VPS). Give it a persistent disk for `data/` (or point `DB_FILE` at one), set `ADMIN_PASSWORD`, and set `TRUST_PROXY=1` on platforms that run the app behind a proxy. Serve it over HTTPS so the dashboard password is never sent in clear text.
 
 ## API
 
