@@ -7,7 +7,7 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 
 | Phase | Plan | Build | Review |
 |---|---|---|---|
-| 0 — Foundation | not started | — | — |
+| 0 — Foundation | [written, awaiting approval](./phases/phase-0.md) | — | — |
 | 1 — WhatsApp order catalog | — | — | — |
 | 2 — Pre-orders, slots, appointments | — | — | — |
 | 3 — CRM, loyalty, invoices | — | — | — |
@@ -24,17 +24,11 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 
 - 2026-11-29: Saved master prompt to `docs/MASTER_PROMPT.md`; created this file. No app code yet.
 
+- 2026-11-29: Wrote `docs/phases/phase-0.md`. Open questions resolved with defaults (owner said "choose the best option"): app in `niagaku/`, local Supabase first, `NEXT_PUBLIC_SITE_URL` for links, placeholder emerald branding, phone OTP flag off, fixed category list.
+
 ## Next
 
-- Answer open questions (below), then write `docs/phases/phase-0.md` and wait for "approved".
-
-## Open questions
-
-1. Where the app lives in this repo (root vs. `niagaku/` subfolder), given the existing `lead-engine/` app and root `render.yaml`.
-2. Supabase and Vercel projects: already created, or work against local Supabase only for now?
-3. Production domain (affects magic-link redirects, public links, QR posters).
-4. Brand basics: primary colour, logo, or placeholders for now.
-5. Phone OTP provider (Twilio, MessageBird, etc.) — or keep the flag off in Phase 0.
+- Wait for "approved" on Phase 0 plan, then build Phase 0.
 
 ## Known issues
 
