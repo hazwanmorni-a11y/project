@@ -7,8 +7,8 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 
 | Phase | Plan | Build | Review |
 |---|---|---|---|
-| 0 — Foundation | [approved](./phases/phase-0.md) | done | done — awaiting "next phase" |
-| 1 — WhatsApp order catalog | — | — | — |
+| 0 — Foundation | [approved](./phases/phase-0.md) | done | done (CI green) |
+| 1 — WhatsApp order catalog | [written, awaiting approval](./phases/phase-1.md) | — | — |
 | 2 — Pre-orders, slots, appointments | — | — | — |
 | 3 — CRM, loyalty, invoices | — | — | — |
 | 4 — Cloud API notifications | — | — | — |
@@ -31,7 +31,8 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 
 ## Next
 
-- Wait for "next phase", then write `docs/phases/phase-1.md` (WhatsApp order catalog) and wait for "approved".
+- 2026-11-29: GitHub Actions run #1 green (lint, format, typecheck, unit, pgTAP, Playwright). Owner said "next phase"; wrote `docs/phases/phase-1.md`.
+- Wait for "approved" on the Phase 1 plan, then build it.
 - Before real users: deploy (README → Deploy), set custom SMTP, paste email templates into the hosted Supabase dashboard.
 
 ## Known issues / shortcuts
