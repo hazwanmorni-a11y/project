@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Home,
   MessageCircle,
+  Package,
   Settings,
   ShoppingBag,
   Users,
@@ -20,8 +21,9 @@ function items(base: string): NavItem[] {
   return [
     { href: base, key: "dashboard", icon: Home, mobile: true, exact: true },
     { href: `${base}/orders`, key: "orders", icon: ShoppingBag, mobile: true },
+    { href: `${base}/products`, key: "products", icon: Package, mobile: true },
     { href: `${base}/bookings`, key: "bookings", icon: CalendarDays, mobile: true },
-    { href: `${base}/customers`, key: "customers", icon: Users, mobile: true },
+    { href: `${base}/customers`, key: "customers", icon: Users, mobile: false },
     { href: `${base}/inbox`, key: "inbox", icon: MessageCircle, mobile: false },
     { href: `${base}/settings`, key: "settings", icon: Settings, mobile: true },
   ];
@@ -65,7 +67,7 @@ export function BottomNav({ businessId }: { businessId: string }) {
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <ul className="grid grid-cols-5">
         {items(`/app/${businessId}`)

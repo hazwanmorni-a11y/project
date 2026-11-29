@@ -69,3 +69,24 @@ export function isOpenAt(hours: OpeningHours, at: Date, tz: string = DEFAULT_TIM
 export function todayKey(at: Date, tz: string = DEFAULT_TIMEZONE): Weekday {
   return zonedParts(at, tz).weekday;
 }
+
+export type NextOpening = { day: import("./time").Weekday; time: string; inDays: number };
+
+/** When the business next opens after `at` (within 7 days), or null if never. */
+export function nextOpening(
+  hours: OpeningHours,
+  at: Date,
+  tz: string = DEFAULT_TIMEZONE,
+): NextOpening | null {
+  const { weekday, minutesOfDay } = zonedParts(at, tz);
+  const start = WEEKDAYS.indexOf(weekday);
+  for (let inDays = 0; inDays <= 7; inDays++) {
+    const day = WEEKDAYS[(start + inDays) % 7];
+    const opens = hours[day]
+      .map((r) => r.open)
+      .filter((open) => inDays > 0 || hhmmToMinutes(open) > minutesOfDay)
+      .sort();
+    if (opens.length) return { day, time: opens[0], inDays };
+  }
+  return null;
+}

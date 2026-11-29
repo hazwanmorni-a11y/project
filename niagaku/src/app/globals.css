@@ -67,3 +67,22 @@
     outline-offset: 2px;
   }
 }
+
+/* Printing the QR poster: only the poster, full A4 page. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-poster,
+  .print-poster * {
+    visibility: visible;
+  }
+  .print-poster {
+    position: absolute;
+    inset: 0;
+  }
+}

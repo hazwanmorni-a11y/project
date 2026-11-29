@@ -47,9 +47,9 @@ export function BusinessForm({
   const { register, control, handleSubmit, setError, formState } = form;
   const errors = formState.errors;
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async () => {
     setStatus(null);
-    const result = await updateBusinessAction(businessId, values);
+    const result = await updateBusinessAction(businessId, form.getValues());
     if (!result.ok) {
       for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
         setError(field as keyof BusinessFormValues, { message });
@@ -62,7 +62,7 @@ export function BusinessForm({
   });
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {!readOnly ? (
         <Card>
           <CardHeader>
@@ -74,7 +74,7 @@ export function BusinessForm({
         </Card>
       ) : null}
       <form onSubmit={onSubmit} noValidate>
-        <fieldset disabled={readOnly || formState.isSubmitting} className="grid gap-6">
+        <fieldset disabled={readOnly || formState.isSubmitting} className="grid grid-cols-1 gap-6">
           <Card>
             <CardHeader>
               <CardTitle>{ts("details")}</CardTitle>

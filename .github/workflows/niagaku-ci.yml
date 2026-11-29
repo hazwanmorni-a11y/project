@@ -67,6 +67,8 @@ jobs:
             echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
           } > .env.local
       - run: pnpm seed
+      - name: Checkout concurrency (daily limits, gap-free order numbers)
+        run: pnpm test:concurrency
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Playwright

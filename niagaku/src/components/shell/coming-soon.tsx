@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 export async function ComingSoon({ feature, phase }: { feature: string; phase: number }) {
   const t = await getTranslations("comingSoon");
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <h1 className="text-2xl font-bold">{t(`${feature}.title`)}</h1>
       <Card>
         <CardHeader>

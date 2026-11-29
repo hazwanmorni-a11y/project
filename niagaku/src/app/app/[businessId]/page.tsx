@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBusinessContext } from "@/lib/auth";
 import { parseOpeningHours } from "@/lib/hours";
+import { formatMoney } from "@/lib/money";
+import { orderTotals } from "@/lib/orders/totals";
 import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { WEEKDAYS } from "@/lib/time";
@@ -16,17 +18,31 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
   const { business, role, user } = await getBusinessContext(businessId);
   const t = await getTranslations("dashboard");
   const supabase = await createClient();
-  const [{ data: profile }, { count: teamCount }] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-    supabase
-      .from("business_members")
-      .select("user_id", { count: "exact", head: true })
-      .eq("business_id", businessId),
-  ]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: business.timezone }).format(new Date());
+  const [{ data: profile }, { count: teamCount }, { data: todayOrders }, { count: productCount }] =
+    await Promise.all([
+      supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+      supabase
+        .from("business_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("business_id", businessId),
+      supabase
+        .from("orders")
+        .select("status, subtotal_cents")
+        .eq("business_id", businessId)
+        .eq("order_date", today),
+      supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("business_id", businessId)
+        .is("archived_at", null),
+    ]);
+  const totals = orderTotals(todayOrders ?? []);
 
   const hours = parseOpeningHours(business.opening_hours);
   const checklist = [
     { key: "created", done: true, href: null },
+    { key: "products", done: (productCount ?? 0) > 0, href: `/app/${businessId}/products/new` },
     { key: "logo", done: Boolean(business.logo_url), href: `/app/${businessId}/settings/business` },
     {
       key: "hours",
@@ -37,7 +53,7 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
   ];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">
@@ -48,7 +64,32 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
         <InstallPrompt />
       </div>
 
-      <ShareLinkCard url={`${siteUrl()}/b/${business.slug}`} businessName={business.name} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Link
+          href={`/app/${businessId}/orders`}
+          className="rounded-xl border p-4 hover:bg-accent"
+          data-testid="stat-orders"
+        >
+          <p className="text-sm text-muted-foreground">{t("stats.orders")}</p>
+          <p className="text-3xl font-bold tabular-nums">{totals.count}</p>
+        </Link>
+        <Link href={`/app/${businessId}/orders`} className="rounded-xl border p-4 hover:bg-accent">
+          <p className="text-sm text-muted-foreground">{t("stats.revenue")}</p>
+          <p className="text-3xl font-bold tabular-nums">
+            {formatMoney(totals.revenue_cents, business.currency)}
+          </p>
+        </Link>
+        <Link href={`/app/${businessId}/orders`} className="rounded-xl border p-4 hover:bg-accent">
+          <p className="text-sm text-muted-foreground">{t("stats.open")}</p>
+          <p className="text-3xl font-bold tabular-nums">{totals.open}</p>
+        </Link>
+      </div>
+
+      <ShareLinkCard
+        url={`${siteUrl()}/b/${business.slug}`}
+        businessName={business.name}
+        qrHref={`/app/${businessId}/share`}
+      />
 
       {role === "owner" ? (
         <Card>
@@ -84,14 +125,14 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
         </Card>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {(["orders", "bookings", "customers"] as const).map((key, i) => (
+      <div className="grid gap-4 sm:grid-cols-2">
+        {(["bookings", "customers"] as const).map((key, i) => (
           <Card key={key}>
             <CardHeader>
               <CardDescription>{t(`stats.${key}`)}</CardDescription>
               <CardTitle className="text-3xl">—</CardTitle>
               <Badge variant="muted" className="w-fit">
-                {t("comingIn", { phase: i + 1 })}
+                {t("comingIn", { phase: i + 2 })}
               </Badge>
             </CardHeader>
           </Card>

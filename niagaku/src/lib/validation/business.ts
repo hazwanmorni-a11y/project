@@ -71,7 +71,15 @@ export const businessSettingsSchema = z.object({
 export const businessInputSchema = businessBasicsSchema
   .extend(businessContactSchema.shape)
   .extend(businessSettingsSchema.shape)
-  .extend({ is_public: z.boolean().default(true) });
+  .extend({
+    is_public: z.boolean().default(true),
+    order_prefix: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2,4}$/, "2 to 4 letters, e.g. WD")
+      .optional(),
+  });
 
 export type BusinessInput = z.infer<typeof businessInputSchema>;
 export type BusinessFormValues = z.input<typeof businessInputSchema>;

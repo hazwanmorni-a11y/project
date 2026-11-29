@@ -11,7 +11,7 @@ export default async function BusinessSettingsPage({
   const { business, role } = await getBusinessContext(businessId);
   const t = await getTranslations("settings.business");
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div>
         <h1 className="text-2xl font-bold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -31,6 +31,7 @@ export default async function BusinessSettingsPage({
           timezone: business.timezone,
           opening_hours: parseOpeningHours(business.opening_hours),
           is_public: business.is_public,
+          order_prefix: business.order_prefix,
         }}
       />
     </div>

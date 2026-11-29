@@ -37,9 +37,11 @@ test("new owner signs up with a magic link and completes onboarding on a phone",
   await expect(page.getByRole("heading", { name: "Welcome!" })).toBeVisible();
   await expect(page.getByTestId("shop-link")).toContainText(`/b/${name.toLowerCase().replace(/ /g, "-")}`);
 
-  // Mobile bottom navigation is visible and placeholders render
+  // Mobile bottom navigation works; a new shop has no orders yet; later phases show placeholders.
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orders" }).click();
-  await expect(page.getByText("Coming in Phase 1").first()).toBeVisible();
+  await expect(page.getByText("No orders on this day yet.")).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Bookings" }).click();
+  await expect(page.getByText("Coming in Phase 2").first()).toBeVisible();
 });
 
 test("protected pages redirect to sign-in", async ({ page }) => {

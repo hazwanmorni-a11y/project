@@ -179,6 +179,7 @@ export type Database = {
           logo_url: string | null;
           name: string;
           opening_hours: NonNullable<Json>;
+          order_prefix: string;
           slug: string;
           timezone: string;
           updated_at: string;
@@ -196,6 +197,7 @@ export type Database = {
           logo_url?: string | null;
           name: string;
           opening_hours?: NonNullable<Json>;
+          order_prefix: string;
           slug: string;
           timezone?: string;
           updated_at?: string;
@@ -212,12 +214,338 @@ export type Database = {
           logo_url?: string | null;
           name?: string;
           opening_hours?: NonNullable<Json>;
+          order_prefix?: string;
           slug?: string;
           timezone?: string;
           updated_at?: string;
           whatsapp_number?: string;
         };
         Relationships: [];
+      };
+      categories: {
+        Row: {
+          business_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          business_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "categories_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "categories_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "public_businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      order_counters: {
+        Row: {
+          business_id: string;
+          last_seq: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          last_seq?: number;
+        };
+        Update: {
+          business_id?: string;
+          last_seq?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_counters_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: true;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_counters_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: true;
+            referencedRelation: "public_businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      order_status_events: {
+        Row: {
+          actor_id: string | null;
+          business_id: string;
+          created_at: string;
+          from_status: Database["public"]["Enums"]["order_status"] | null;
+          id: number;
+          order_id: string;
+          to_status: Database["public"]["Enums"]["order_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          business_id: string;
+          created_at?: string;
+          from_status?: Database["public"]["Enums"]["order_status"] | null;
+          id?: never;
+          order_id: string;
+          to_status: Database["public"]["Enums"]["order_status"];
+        };
+        Update: {
+          actor_id?: string | null;
+          business_id?: string;
+          created_at?: string;
+          from_status?: Database["public"]["Enums"]["order_status"] | null;
+          id?: never;
+          order_id?: string;
+          to_status?: Database["public"]["Enums"]["order_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_status_events_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_status_events_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "public_businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_status_events_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orders: {
+        Row: {
+          address: string | null;
+          business_id: string;
+          created_at: string;
+          currency: Database["public"]["Enums"]["currency_code"];
+          customer_name: string;
+          customer_phone: string;
+          fulfilment: Database["public"]["Enums"]["fulfilment_type"];
+          id: string;
+          item_count: number;
+          items: NonNullable<Json>;
+          notes: string | null;
+          order_date: string;
+          order_no: string;
+          seq: number;
+          status: Database["public"]["Enums"]["order_status"];
+          status_changed_at: string;
+          subtotal_cents: number;
+          token: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          business_id: string;
+          created_at?: string;
+          currency: Database["public"]["Enums"]["currency_code"];
+          customer_name: string;
+          customer_phone: string;
+          fulfilment: Database["public"]["Enums"]["fulfilment_type"];
+          id?: string;
+          item_count: number;
+          items: NonNullable<Json>;
+          notes?: string | null;
+          order_date: string;
+          order_no: string;
+          seq: number;
+          status?: Database["public"]["Enums"]["order_status"];
+          status_changed_at?: string;
+          subtotal_cents: number;
+          token: string;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string | null;
+          business_id?: string;
+          created_at?: string;
+          currency?: Database["public"]["Enums"]["currency_code"];
+          customer_name?: string;
+          customer_phone?: string;
+          fulfilment?: Database["public"]["Enums"]["fulfilment_type"];
+          id?: string;
+          item_count?: number;
+          items?: NonNullable<Json>;
+          notes?: string | null;
+          order_date?: string;
+          order_no?: string;
+          seq?: number;
+          status?: Database["public"]["Enums"]["order_status"];
+          status_changed_at?: string;
+          subtotal_cents?: number;
+          token?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orders_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orders_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "public_businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      product_options: {
+        Row: {
+          business_id: string;
+          choices: NonNullable<Json>;
+          created_at: string;
+          group_name: string;
+          id: string;
+          max_choices: number;
+          product_id: string;
+          required: boolean;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          choices: NonNullable<Json>;
+          created_at?: string;
+          group_name: string;
+          id?: string;
+          max_choices?: number;
+          product_id: string;
+          required?: boolean;
+          sort_order?: number;
+        };
+        Update: {
+          business_id?: string;
+          choices?: NonNullable<Json>;
+          created_at?: string;
+          group_name?: string;
+          id?: string;
+          max_choices?: number;
+          product_id?: string;
+          required?: boolean;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_options_product_id_business_id_fkey";
+            columns: ["product_id", "business_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id", "business_id"];
+          },
+        ];
+      };
+      products: {
+        Row: {
+          archived_at: string | null;
+          business_id: string;
+          category_id: string | null;
+          created_at: string;
+          daily_limit: number | null;
+          description: string | null;
+          id: string;
+          image_url: string | null;
+          is_available: boolean;
+          name: string;
+          price_cents: number;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          business_id: string;
+          category_id?: string | null;
+          created_at?: string;
+          daily_limit?: number | null;
+          description?: string | null;
+          id?: string;
+          image_url?: string | null;
+          is_available?: boolean;
+          name: string;
+          price_cents: number;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          business_id?: string;
+          category_id?: string | null;
+          created_at?: string;
+          daily_limit?: number | null;
+          description?: string | null;
+          id?: string;
+          image_url?: string | null;
+          is_available?: boolean;
+          name?: string;
+          price_cents?: number;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "products_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "public_businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "products_category_id_business_id_fkey";
+            columns: ["category_id", "business_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id", "business_id"];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -292,6 +620,10 @@ export type Database = {
     };
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: string };
+      change_order_status: {
+        Args: { p_order_id: string; p_status: Database["public"]["Enums"]["order_status"] };
+        Returns: undefined;
+      };
       create_business: {
         Args: {
           p_address?: string;
@@ -307,6 +639,7 @@ export type Database = {
         Returns: string;
       };
       create_invite: { Args: { p_business_id: string; p_email: string }; Returns: string };
+      default_order_prefix: { Args: { p_name: string }; Returns: string };
       get_invite: {
         Args: { p_token: string };
         Returns: {
@@ -315,7 +648,11 @@ export type Database = {
           status: string;
         }[];
       };
+      get_order_by_token: { Args: { p_token: string }; Returns: Json };
+      get_public_catalog: { Args: { p_slug: string }; Returns: Json };
+      hhmm_to_minutes: { Args: { p_value: string }; Returns: number };
       is_member: { Args: { p_business_id: string }; Returns: boolean };
+      is_open_at: { Args: { p_at: string; p_hours: Json; p_tz: string }; Returns: boolean };
       is_owner: { Args: { p_business_id: string }; Returns: boolean };
       is_slug_available: { Args: { p_slug: string }; Returns: boolean };
       is_valid_timezone: { Args: { tz: string }; Returns: boolean };
@@ -329,10 +666,17 @@ export type Database = {
           user_id: string;
         }[];
       };
+      place_order: { Args: { p_payload: Json; p_slug: string }; Returns: Json };
       remove_member: { Args: { p_business_id: string; p_user_id: string }; Returns: undefined };
+      reorder_categories: { Args: { p_business_id: string; p_ids: string[] }; Returns: undefined };
+      reorder_products: { Args: { p_business_id: string; p_ids: string[] }; Returns: undefined };
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
+      save_product: { Args: { p_business_id: string; p_options: Json; p_product: Json }; Returns: string };
+      set_product_availability: { Args: { p_available: boolean; p_product_id: string }; Returns: undefined };
       shares_business_with: { Args: { p_user_id: string }; Returns: boolean };
       try_uuid: { Args: { p_value: string }; Returns: string };
+      units_sold: { Args: { p_business_id: string; p_date: string; p_product_id: string }; Returns: number };
+      valid_option_choices: { Args: { p_choices: Json }; Returns: boolean };
       write_audit: {
         Args: {
           p_action: string;
@@ -348,7 +692,9 @@ export type Database = {
       business_category:
         "food" | "cafe" | "barber_salon" | "tailor" | "tutor" | "home_services" | "retail" | "other";
       currency_code: "BND" | "SGD" | "MYR";
+      fulfilment_type: "pickup" | "delivery";
       member_role: "owner" | "staff";
+      order_status: "new" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -473,7 +819,9 @@ export const Constants = {
         "other",
       ],
       currency_code: ["BND", "SGD", "MYR"],
+      fulfilment_type: ["pickup", "delivery"],
       member_role: ["owner", "staff"],
+      order_status: ["new", "confirmed", "preparing", "ready", "completed", "cancelled"],
     },
   },
 } as const;

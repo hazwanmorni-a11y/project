@@ -14,7 +14,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
 
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r p-4 lg:flex print:hidden">
         <BrandName />
         <SidebarNav businessId={business.id} />
         <form action="/auth/signout" method="post" className="mt-auto">
@@ -24,7 +24,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
         </form>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur print:hidden">
           <BusinessAvatar name={business.name} logoUrl={business.logo_url} size={32} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{business.name}</p>
@@ -36,7 +36,7 @@ export default async function BusinessLayout({ children, params }: LayoutProps<"
             </Link>
           ) : null}
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-24 lg:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-4 pt-6 pb-24 lg:pb-10">{children}</main>
       </div>
       <BottomNav businessId={business.id} />
     </div>

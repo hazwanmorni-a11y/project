@@ -1,5 +1,7 @@
 {
-  "pwa": { "install": "Install app" },
+  "pwa": {
+    "install": "Install app"
+  },
   "landing": {
     "title": "Run your business from WhatsApp",
     "subtitle": "NiagaKu gives small businesses in Brunei a shop link, orders and bookings that land in WhatsApp.",
@@ -116,7 +118,8 @@
     "customers": "Customers",
     "inbox": "Inbox",
     "settings": "Settings",
-    "more": "More"
+    "more": "More",
+    "products": "Products"
   },
   "comingSoon": {
     "badge": "Coming in Phase {phase}",
@@ -140,12 +143,18 @@
   },
   "chooser": {
     "title": "Choose a business",
-    "role": { "owner": "Owner", "staff": "Staff" },
+    "role": {
+      "owner": "Owner",
+      "staff": "Staff"
+    },
     "create": "Create another business"
   },
   "shell": {
     "signOut": "Sign out",
-    "role": { "owner": "Owner", "staff": "Staff" },
+    "role": {
+      "owner": "Owner",
+      "staff": "Staff"
+    },
     "switch": "Switch"
   },
   "dashboard": {
@@ -160,7 +169,8 @@
       "copy": "Copy link",
       "open": "Open",
       "message": "Hi! You can find {name} here 👉 {url}",
-      "whatsapp": "Share on WhatsApp"
+      "whatsapp": "Share on WhatsApp",
+      "qr": "QR code and printable poster →"
     },
     "checklist": {
       "title": "Get set up",
@@ -169,12 +179,15 @@
       "hours": "Set your opening hours",
       "team": "Invite your staff",
       "done": "done",
-      "todo": "to do"
+      "todo": "to do",
+      "products": "Add your first product"
     },
     "stats": {
       "orders": "Orders today",
       "bookings": "Bookings today",
-      "customers": "Customers"
+      "customers": "Customers",
+      "revenue": "Sales today",
+      "open": "Open orders"
     },
     "comingIn": "Coming in Phase {phase}"
   },
@@ -182,10 +195,30 @@
     "title": "Settings",
     "signOut": "Sign out",
     "links": {
-      "business": { "title": "Business profile", "description": "Name, link, WhatsApp, hours and logo" },
-      "team": { "title": "Team", "description": "Invite and remove staff" },
-      "profile": { "title": "My profile", "description": "Your name and account" },
-      "inbox": { "title": "Inbox", "description": "Coming in Phase 5" }
+      "business": {
+        "title": "Business profile",
+        "description": "Name, link, WhatsApp, hours and logo"
+      },
+      "team": {
+        "title": "Team",
+        "description": "Invite and remove staff"
+      },
+      "profile": {
+        "title": "My profile",
+        "description": "Your name and account"
+      },
+      "inbox": {
+        "title": "Inbox",
+        "description": "Coming in Phase 5"
+      },
+      "share": {
+        "title": "Share your shop",
+        "description": "Link, QR code and printable poster"
+      },
+      "customers": {
+        "title": "Customers",
+        "description": "Coming in Phase 3"
+      }
     },
     "business": {
       "title": "Business profile",
@@ -199,7 +232,9 @@
       "publicHint": "When off, your shop link shows 'not found'.",
       "hours": "Opening hours",
       "saving": "Saving…",
-      "save": "Save changes"
+      "save": "Save changes",
+      "prefixLabel": "Order number prefix",
+      "prefixHint": "2 to 4 letters. Orders look like WD-0001."
     },
     "profile": {
       "title": "My profile",
@@ -215,7 +250,10 @@
       "inviteDescription": "We'll email them a sign-in link. You can also send the invite on WhatsApp.",
       "members": "{count, plural, one {# member} other {# members}}",
       "you": "(you)",
-      "role": { "owner": "Owner", "staff": "Staff" },
+      "role": {
+        "owner": "Owner",
+        "staff": "Staff"
+      },
       "pending": "Pending invites",
       "expires": "Expires {date}",
       "emailLabel": "Staff email",
@@ -256,11 +294,205 @@
     "hours": "Opening hours",
     "today": "today",
     "timezone": "Times shown in {tz}.",
-    "poweredBy": "Made with NiagaKu"
+    "poweredBy": "Made with NiagaKu",
+    "opensToday": "Opens today at {time}",
+    "opensTomorrow": "Opens tomorrow at {time}",
+    "opensOn": "Opens {day} at {time}",
+    "noHours": "Ordering is not available right now"
   },
   "notFound": {
     "title": "Page not found",
     "body": "This page doesn't exist or is no longer public.",
     "home": "Go home"
+  },
+  "store": {
+    "categories": "Menu categories",
+    "other": "Other",
+    "noProducts": "This shop has not added any products yet. You can still chat with them on WhatsApp.",
+    "soldOut": "Sold out",
+    "onlyLeft": "Only {n} left today",
+    "addLabel": "Add {name}",
+    "viewCart": "{count, plural, one {View cart (# item)} other {View cart (# items)}}",
+    "yourOrder": "Your order {orderNo}",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "quantity": "Quantity",
+    "quantityFor": "Quantity of {name}",
+    "required": "Required",
+    "optional": "Optional",
+    "chooseUpTo": "choose up to {n}",
+    "clearChoice": "Clear choice",
+    "pickOne": "Please choose one.",
+    "tooMany": "Choose at most {n}.",
+    "addToCart": "Add · {price}",
+    "close": "Close",
+    "cartTitle": "Your order",
+    "empty": "Your cart is empty.",
+    "remove": "Remove",
+    "removeItem": "Remove {name}",
+    "total": "Total",
+    "yourDetails": "Your details",
+    "name": "Your name",
+    "phone": "WhatsApp number",
+    "phoneHint": "So the shop can update you. Brunei numbers can skip +673.",
+    "fulfilment": "How do you want it?",
+    "pickup": "Pickup",
+    "delivery": "Delivery",
+    "address": "Delivery address",
+    "deliveryNote": "Delivery fee (if any) is agreed with the shop on WhatsApp.",
+    "notes": "Notes for the shop",
+    "notesPlaceholder": "e.g. less spicy, pickup at 12:30",
+    "closedCheckout": "The shop is closed right now, so orders can't be sent.",
+    "placeOrder": "Send order on WhatsApp · {total}",
+    "placing": "Saving your order…",
+    "successTitle": "Order {orderNo} saved",
+    "successBody": "Your order is saved. Send it to the shop on WhatsApp so they can confirm it.",
+    "openWhatsapp": "Send on WhatsApp",
+    "fallbackHint": "WhatsApp didn't open? Copy the message below and send it to the shop.",
+    "copyMessage": "Copy message",
+    "copied": "Copied!",
+    "viewStatus": "Order status"
+  },
+  "checkout": {
+    "errors": {
+      "closed": "Sorry, the shop is closed right now.",
+      "notFound": "This shop is not available.",
+      "soldOut": "Sorry, {name} just sold out. Please remove it from your cart.",
+      "limit": "Sorry, only {remaining} {name} left today. Please reduce the quantity.",
+      "rateLimited": "Too many orders from this number. Please wait a few minutes and try again.",
+      "busy": "The shop is very busy. Please try again in a minute.",
+      "phone": "Enter a valid phone number, e.g. 712 3456",
+      "address": "Enter a delivery address",
+      "cartChanged": "The menu changed since you added these items. Please check your cart and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "orderStatus": {
+    "new": "New",
+    "confirmed": "Confirmed",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "orderPage": {
+    "title": "Order {orderNo}",
+    "cancelled": "This order was cancelled.",
+    "progress": "Order progress",
+    "readyDelivery": "Ready, on its way soon",
+    "items": "Your order",
+    "total": "Total",
+    "delivery": "Delivery to {address}",
+    "pickup": "Pickup at the shop",
+    "notes": "Notes: {notes}",
+    "chatMessage": "Hi, I'm asking about my order {orderNo}.",
+    "chat": "Chat with the shop",
+    "autoRefresh": "This page updates automatically."
+  },
+  "orders": {
+    "title": "Orders",
+    "date": "Date",
+    "today": "Today",
+    "viewLabel": "View",
+    "list": "List",
+    "kanban": "Board",
+    "ordersToday": "Orders today",
+    "orders": "Orders",
+    "revenue": "Sales",
+    "open": "Open",
+    "live": "Live: new orders appear automatically",
+    "connecting": "Connecting…",
+    "none": "No orders on this day yet.",
+    "newOrderToast": "New order {orderNo} from {name}",
+    "close": "Close",
+    "notify": "Notify customer on WhatsApp ({status})",
+    "delivery": "Delivery",
+    "pickup": "Pickup",
+    "total": "Total",
+    "changeStatus": "Change status",
+    "cancelConfirm": "Cancel order {orderNo}?",
+    "notifyHint": "Status saved. Tap the green button to tell the customer.",
+    "customerPage": "Open the customer's status page"
+  },
+  "products": {
+    "title": "Products",
+    "subtitle": "Your menu. Drag to reorder; switch off items that are sold out.",
+    "staffSubtitle": "Switch off items that are sold out. Only the owner can edit products.",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "add": "Add product",
+    "empty": "No products yet. Add your first one!",
+    "dragLabel": "Reorder {name}",
+    "uncategorised": "No category",
+    "optionCount": "{count, plural, one {# option} other {# options}}",
+    "limitShort": "{n}/day",
+    "availableLabel": "{name} available",
+    "available": "On",
+    "soldOut": "Sold out",
+    "editLabel": "Edit {name}",
+    "categories": "Categories",
+    "newCategory": "New category name",
+    "addCategory": "Add",
+    "renameLabel": "Rename {name}",
+    "save": "Save",
+    "deleteCategoryLabel": "Delete {name}",
+    "deleteCategoryConfirm": "Delete category {name}? Its products are kept without a category.",
+    "noCategories": "No categories yet.",
+    "tip": "Tip",
+    "reorderHint": "Drag the handle, or focus it and use Space and the arrow keys.",
+    "error": "Could not save. Please try again.",
+    "newTitle": "New product",
+    "editTitle": "Edit {name}",
+    "form": {
+      "notImage": "Please choose an image file.",
+      "tooLarge": "That image is too large (max 10 MB).",
+      "uploadFailed": "Upload failed. Please try again.",
+      "photo": "Photo",
+      "photoAlt": "Product photo",
+      "uploading": "Uploading…",
+      "changePhoto": "Change photo",
+      "addPhoto": "Add photo",
+      "removePhoto": "Remove photo",
+      "name": "Name",
+      "price": "Price ({symbol})",
+      "category": "Category",
+      "noCategory": "No category",
+      "description": "Description",
+      "optional": "Optional",
+      "dailyLimit": "Daily limit",
+      "dailyLimitHint": "Optional. Stops orders after this many are sold today.",
+      "available": "Available to order",
+      "options": "Options",
+      "optionsHint": "For choices like sambal level or add-ons. Prices are added to the base price.",
+      "addGroup": "Add option group",
+      "saving": "Saving…",
+      "create": "Create product",
+      "save": "Save changes",
+      "archiveConfirm": "Remove this product from your menu? Past orders keep it.",
+      "archive": "Remove from menu",
+      "groupN": "Option group {n}",
+      "groupName": "Group name",
+      "groupPlaceholder": "e.g. Sambal",
+      "maxChoices": "Max picks",
+      "required": "Customer must choose",
+      "choices": "Choices",
+      "choiceLabel": "Choice {n} name",
+      "choicePlaceholder": "e.g. Extra sambal",
+      "choiceDelta": "Choice {n} price change",
+      "removeChoice": "Remove choice {n}",
+      "deltaHint": "Price change: 0.50 adds B$0.50, -0.50 takes it off, 0 for no change.",
+      "addChoice": "Add choice",
+      "removeGroup": "Remove group"
+    }
+  },
+  "share": {
+    "title": "Share your shop",
+    "qrTitle": "QR code",
+    "qrDescription": "Customers scan it to open your shop and order on WhatsApp.",
+    "qrAlt": "QR code for {url}",
+    "download": "Download QR (PNG)",
+    "print": "Print A4 poster",
+    "posterHeadline": "Scan to order on WhatsApp",
+    "posterSteps": "1. Scan  ·  2. Pick your items  ·  3. Send on WhatsApp",
+    "posterFooter": "Made with NiagaKu"
   }
 }

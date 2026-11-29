@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ChevronRight, MessageCircle, Store, User, Users } from "lucide-react";
+import { ChevronRight, MessageCircle, QrCode, Store, User, UserRound, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { getBusinessContext } from "@/lib/auth";
 
@@ -10,13 +10,15 @@ export default async function SettingsIndex({ params }: PageProps<"/app/[busines
   const t = await getTranslations("settings");
   const base = `/app/${businessId}`;
   const links = [
+    { href: `${base}/share`, key: "share", icon: QrCode },
     { href: `${base}/settings/business`, key: "business", icon: Store },
     { href: `${base}/settings/team`, key: "team", icon: Users },
     { href: `${base}/settings/profile`, key: "profile", icon: User },
+    { href: `${base}/customers`, key: "customers", icon: UserRound },
     { href: `${base}/inbox`, key: "inbox", icon: MessageCircle },
   ];
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <Card className="divide-y">
         {links.map((l) => (

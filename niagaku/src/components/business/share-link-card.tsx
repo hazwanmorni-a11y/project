@@ -7,7 +7,15 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildWaShareLink } from "@/lib/whatsapp/link";
 
-export function ShareLinkCard({ url, businessName }: { url: string; businessName: string }) {
+export function ShareLinkCard({
+  url,
+  businessName,
+  qrHref,
+}: {
+  url: string;
+  businessName: string;
+  qrHref?: string;
+}) {
   const t = useTranslations("dashboard.share");
   const [copied, setCopied] = useState(false);
 
@@ -48,6 +56,11 @@ export function ShareLinkCard({ url, businessName }: { url: string; businessName
             <Share2 /> {t("whatsapp")}
           </a>
         </div>
+        {qrHref ? (
+          <a href={qrHref} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {t("qr")}
+          </a>
+        ) : null}
       </CardContent>
     </Card>
   );

@@ -21,7 +21,7 @@ export function InviteForm({ businessId, businessName }: { businessId: string; b
   const [pending, startTransition] = useTransition();
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <form
         noValidate
         className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"

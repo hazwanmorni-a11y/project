@@ -1,6 +1,6 @@
 # Phase 1 — WhatsApp order catalog (plan)
 
-Status: **awaiting approval**
+Status: **approved 2026-11-29 · built · in review**
 
 Goal: a customer opens the shop link, picks items, and sends a neat order on WhatsApp. The order is **saved first**, then WhatsApp opens. The owner and staff manage every order in the app, live.
 
@@ -96,3 +96,13 @@ Goal: a customer opens the shop link, picks items, and sends a neat order on Wha
 ## Questions
 
 None blocking. Reply **"approved"** to build, or tell me what to change (e.g. delivery fee, staff editing products).
+
+## Build notes (changes from the plan)
+
+- **Products** replaced Customers in the mobile bottom nav. Customers moved to More (and the desktop sidebar). **Share your shop** (link, QR, poster) is under More and linked from the dashboard.
+- **`save_product` runs with the caller's permissions (security invoker)**, so row-level security still applies. `reorder_categories` and `reorder_products` replace the single generic `reorder` in the plan.
+- **The cart shows a "closed" notice and blocks checkout** when the shop is closed. Customers can still browse and fill the cart; the header shows when the shop opens next.
+- **The customer's name, phone and address are remembered in their own browser** for the next order (never on the server beyond the order itself).
+- **The concurrency check is a script** (`pnpm test:concurrency`) instead of a pgTAP test, because pgTAP runs everything in one session. It uses a throwaway shop and runs in CI.
+- **The order status page refreshes every 20 seconds**; the admin board is the part that uses Realtime.
+- **Bug found and fixed in review:** long product names made admin grids wider than the phone screen (CSS grid minimum width). Grids now use `grid-cols-1`, and the layout test also checks signed-in screens.

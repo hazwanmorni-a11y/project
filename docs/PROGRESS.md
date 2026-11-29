@@ -8,7 +8,7 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 | Phase | Plan | Build | Review |
 |---|---|---|---|
 | 0 — Foundation | [approved](./phases/phase-0.md) | done | done (CI green) |
-| 1 — WhatsApp order catalog | [written, awaiting approval](./phases/phase-1.md) | — | — |
+| 1 — WhatsApp order catalog | [approved](./phases/phase-1.md) | done | done — awaiting "next phase" |
 | 2 — Pre-orders, slots, appointments | — | — | — |
 | 3 — CRM, loyalty, invoices | — | — | — |
 | 4 — Cloud API notifications | — | — | — |
@@ -32,7 +32,16 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 ## Next
 
 - 2026-11-29: GitHub Actions run #1 green (lint, format, typecheck, unit, pgTAP, Playwright). Owner said "next phase"; wrote `docs/phases/phase-1.md`.
-- Wait for "approved" on the Phase 1 plan, then build it.
+- 2026-11-29: **Phase 1 built.**
+  - Migration `20261129010000_phase1_order_catalog.sql`: categories, products, product_options, order_counters, orders, order_status_events, `order_prefix`, product-images bucket, Realtime.
+  - Functions: `place_order`, `get_public_catalog`, `get_order_by_token`, `change_order_status`, `save_product`, `set_product_availability`, reorder functions, `is_open_at`.
+  - Screens: public catalog with options, cart and checkout (save first, then WhatsApp, with a copy fallback); `/o/[token]` status page; admin Orders (list/board, date filter, totals, Realtime, status change, Notify on WhatsApp); Products (CRUD, options, images, sold-out toggle, drag reorder, categories); Share (QR PNG, A4 poster).
+  - Seed: menu and sample orders.
+  - Tests: 93 Vitest, 114 pgTAP, concurrency script, 21 Playwright — all passing locally.
+
+## Next
+
+- Wait for "next phase", then write `docs/phases/phase-2.md` (pre-orders, pickup slots, appointments) and wait for "approved".
 - Before real users: deploy (README → Deploy), set custom SMTP, paste email templates into the hosted Supabase dashboard.
 
 ## Known issues / shortcuts
@@ -44,7 +53,15 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 - **No audit-log screen.** The `audit_log` table is filled and readable by owners via RLS; a UI can come with Phase 7d.
 - **Light theme only.**
 - **Changing a business's slug breaks old shop links** (the UI warns about this). Slug redirects could be added later.
+- **Phase 1:**
+  - No delivery fee or minimum order. Messages say "excl. delivery".
+  - Orders are blocked while the shop is closed (Phase 2 adds pre-orders).
+  - The anti-spam limits (5 orders per phone per 10 minutes, 60 per shop per minute) are fixed in SQL. Make them configurable if a shop complains.
+  - Customer-facing WhatsApp messages are English only. Malay versions come with the Phase 4 templates.
+  - The customer status page polls every 20 seconds rather than using Realtime.
+  - Owners can't edit orders (items, prices) after checkout, only change their status. Edits can come with invoices in Phase 3.
 - **Notes for later phases:**
-  - Phase 1 replaces the simple `/b/[slug]` page with the catalog and extends `scripts/seed.ts` with products, customers and orders.
+  - Phase 2: `place_order` must accept `scheduled_for` (pre-orders) and check slot capacity; `is_open_at` stays for "order now".
+  - Phase 3: link `orders.customer_phone` to `customers`, and add the opt-in checkbox to checkout.
   - Consider re-enabling Cache Components for public pages.
   - `lib/whatsapp/messages.ts` is the home for new message templates.

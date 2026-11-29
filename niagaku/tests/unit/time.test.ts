@@ -76,3 +76,24 @@ describe("parseOpeningHours", () => {
     expect(parsed.tue).toEqual([]);
   });
 });
+
+describe("nextOpening", () => {
+  it("finds a later opening today", async () => {
+    const { nextOpening } = await import("@/lib/hours");
+    const h = emptyHours();
+    h.mon = [{ open: "17:00", close: "21:00" }];
+    expect(nextOpening(h, MON_10AM_BN, "Asia/Brunei")).toEqual({ day: "mon", time: "17:00", inDays: 0 });
+  });
+  it("finds the next open day", async () => {
+    const { nextOpening } = await import("@/lib/hours");
+    expect(nextOpening(defaultHours(), new Date("2026-12-03T08:00:00Z"), "Asia/Brunei")).toEqual({
+      day: "sat",
+      time: "07:00",
+      inDays: 2,
+    }); // Thursday 16:00, Friday closed
+  });
+  it("returns null when never open", async () => {
+    const { nextOpening } = await import("@/lib/hours");
+    expect(nextOpening(emptyHours(), MON_10AM_BN, "Asia/Brunei")).toBeNull();
+  });
+});
