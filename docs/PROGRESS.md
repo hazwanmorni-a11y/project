@@ -28,9 +28,6 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 
 - 2026-11-29: **Phase 0 built.** App in `niagaku/`. Migration `20261129000000_phase0_foundation.sql` (profiles, businesses, business_members, business_invites, audit_log, logos bucket, RLS, RPCs). Magic-link auth (+ 6-digit code), phone OTP behind flag, 4-step onboarding with logo upload, admin shell (bottom nav / sidebar), team invite/accept/remove, public page `/b/[slug]`, PWA (manifest, icons, service worker, offline page, install button), `lib/whatsapp` (ClickToChat + Mock adapters), money/phone/time/hours helpers, seed (Warung Demo), CI workflow `.github/workflows/niagaku-ci.yml`.
   - Tests: 73 Vitest, 51 pgTAP, 15 Playwright (mobile + desktop), lint, format, typecheck — all passing locally.
-
-## Next
-
 - 2026-11-29: GitHub Actions run #1 green (lint, format, typecheck, unit, pgTAP, Playwright). Owner said "next phase"; wrote `docs/phases/phase-1.md`.
 - 2026-11-29: **Phase 1 built.**
   - Migration `20261129010000_phase1_order_catalog.sql`: categories, products, product_options, order_counters, orders, order_status_events, `order_prefix`, product-images bucket, Realtime.
