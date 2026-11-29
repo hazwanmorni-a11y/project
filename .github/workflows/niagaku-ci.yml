@@ -1,0 +1,79 @@
+name: NiagaKu CI
+
+on:
+  push:
+    paths: ["niagaku/**", ".github/workflows/niagaku-ci.yml"]
+  pull_request:
+    paths: ["niagaku/**", ".github/workflows/niagaku-ci.yml"]
+
+defaults:
+  run:
+    working-directory: niagaku
+
+concurrency:
+  group: niagaku-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: niagaku/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: niagaku/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  db-and-e2e:
+    name: RLS (pgTAP) and end-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: niagaku/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: niagaku/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase
+        run: pnpm exec supabase start -x studio,logflare,vector,edge-runtime,supavisor,imgproxy,postgres-meta
+      - name: pgTAP RLS tests
+        run: pnpm test:db
+      - name: Write .env.local from local Supabase
+        run: |
+          eval "$(pnpm exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=')"
+          {
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+          } > .env.local
+      - run: pnpm seed
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright
+        run: pnpm test:e2e --trace off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: niagaku/playwright-report
+          retention-days: 7

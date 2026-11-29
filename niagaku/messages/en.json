@@ -1,0 +1,266 @@
+{
+  "pwa": { "install": "Install app" },
+  "landing": {
+    "title": "Run your business from WhatsApp",
+    "subtitle": "NiagaKu gives small businesses in Brunei a shop link, orders and bookings that land in WhatsApp.",
+    "point1": "Free shop link with a Chat on WhatsApp button",
+    "point2": "Works on your phone like an app",
+    "point3": "Invite your staff",
+    "openApp": "Open NiagaKu",
+    "getStarted": "Get started free",
+    "seeDemo": "See a demo shop"
+  },
+  "login": {
+    "title": "Sign in or create an account",
+    "subtitle": "No password needed. We'll send you a sign-in link and code.",
+    "linkInvalid": "That sign-in link is invalid or has expired. Please request a new one.",
+    "emailInvalid": "Enter a valid email address.",
+    "phoneInvalid": "Enter a valid phone number, e.g. 712 3456.",
+    "genericError": "Something went wrong. Please try again.",
+    "rateLimited": "A sign-in email was sent very recently. Check your inbox (including the invite email), or wait a minute and try again.",
+    "codeInvalid": "That code is wrong or has expired.",
+    "emailSent": "We sent a sign-in link to {email}. Tap it, or enter the 6-digit code from the email.",
+    "smsSent": "We sent a code to {phone}.",
+    "codeLabel": "6-digit code",
+    "codeHint": "Useful if you opened the email on another device or the installed app.",
+    "verify": "Sign in",
+    "useDifferent": "Use a different email or number",
+    "methodLabel": "Sign-in method",
+    "methodEmail": "Email",
+    "methodPhone": "Phone",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone number",
+    "phoneHint": "Brunei numbers can be entered without +673.",
+    "sendLink": "Send sign-in link",
+    "sendCode": "Send code"
+  },
+  "hours": {
+    "legend": "Opening hours",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "open": "Open",
+    "closed": "Closed",
+    "opensAt": "{day} opening time",
+    "closesAt": "{day} closing time",
+    "removeRange": "Remove time range",
+    "addRange": "Add hours",
+    "copyToAll": "Copy to all days",
+    "overnightHint": "A closing time earlier than the opening time means you close after midnight."
+  },
+  "logo": {
+    "alt": "Business logo",
+    "notImage": "Please choose an image file.",
+    "tooLarge": "That image is too large (max 8 MB).",
+    "failed": "Upload failed. Please try again.",
+    "uploading": "Uploading…",
+    "change": "Change logo",
+    "choose": "Upload logo",
+    "hint": "Square images look best. We shrink it for you."
+  },
+  "onboarding": {
+    "title": "Set up your business",
+    "subtitle": "Takes about 2 minutes. You can change everything later.",
+    "slugTaken": "That link name is already taken. Try another.",
+    "stepOf": "Step {step} of {total}",
+    "steps": {
+      "basics": "About your business",
+      "contact": "WhatsApp and address",
+      "hours": "Currency and opening hours",
+      "logo": "Add your logo"
+    },
+    "nameLabel": "Business name",
+    "slugLabel": "Shop link name",
+    "slugHint": "Your link will be niagaku/b/<name>. Lowercase letters, numbers and hyphens.",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "whatsappLabel": "WhatsApp number",
+    "whatsappHint": "Customers will message this number. Brunei numbers can skip +673.",
+    "addressLabel": "Address",
+    "optional": "Optional",
+    "currencyLabel": "Currency",
+    "currency": {
+      "BND": "Brunei dollar (B$)",
+      "SGD": "Singapore dollar (S$)",
+      "MYR": "Malaysian ringgit (RM)"
+    },
+    "hoursInvalid": "Check your opening hours.",
+    "created": "Your business is ready! Add a logo now or skip it.",
+    "back": "Back",
+    "next": "Next",
+    "creating": "Creating…",
+    "create": "Create business",
+    "finish": "Go to dashboard"
+  },
+  "categories": {
+    "food": "Food seller",
+    "cafe": "Cafe or restaurant",
+    "barber_salon": "Barber or salon",
+    "tailor": "Tailor",
+    "tutor": "Tutor or classes",
+    "home_services": "Home services",
+    "retail": "Shop or retail",
+    "other": "Other"
+  },
+  "nav": {
+    "label": "Main",
+    "dashboard": "Home",
+    "orders": "Orders",
+    "bookings": "Bookings",
+    "customers": "Customers",
+    "inbox": "Inbox",
+    "settings": "Settings",
+    "more": "More"
+  },
+  "comingSoon": {
+    "badge": "Coming in Phase {phase}",
+    "note": "This section is part of the NiagaKu roadmap and will appear here automatically.",
+    "orders": {
+      "title": "Orders",
+      "description": "Customers pick items from your shop link and send the order on WhatsApp. You manage every order here."
+    },
+    "bookings": {
+      "title": "Bookings",
+      "description": "Pickup slots and appointments with WhatsApp confirmations."
+    },
+    "customers": {
+      "title": "Customers",
+      "description": "Every customer becomes a contact you can follow up, reward and bill."
+    },
+    "inbox": {
+      "title": "Inbox",
+      "description": "All WhatsApp chats in one shared team inbox, with a helpful bot."
+    }
+  },
+  "chooser": {
+    "title": "Choose a business",
+    "role": { "owner": "Owner", "staff": "Staff" },
+    "create": "Create another business"
+  },
+  "shell": {
+    "signOut": "Sign out",
+    "role": { "owner": "Owner", "staff": "Staff" },
+    "switch": "Switch"
+  },
+  "dashboard": {
+    "greeting": "Welcome!",
+    "greetingName": "Welcome, {name}!",
+    "subtitle": "Here's your business at a glance.",
+    "share": {
+      "title": "Your shop link",
+      "description": "Share it on WhatsApp status, Instagram and Facebook. Customers can chat with you in one tap.",
+      "copyFallback": "Copy your shop link:",
+      "copied": "Copied!",
+      "copy": "Copy link",
+      "open": "Open",
+      "message": "Hi! You can find {name} here 👉 {url}",
+      "whatsapp": "Share on WhatsApp"
+    },
+    "checklist": {
+      "title": "Get set up",
+      "created": "Create your business",
+      "logo": "Add your logo",
+      "hours": "Set your opening hours",
+      "team": "Invite your staff",
+      "done": "done",
+      "todo": "to do"
+    },
+    "stats": {
+      "orders": "Orders today",
+      "bookings": "Bookings today",
+      "customers": "Customers"
+    },
+    "comingIn": "Coming in Phase {phase}"
+  },
+  "settings": {
+    "title": "Settings",
+    "signOut": "Sign out",
+    "links": {
+      "business": { "title": "Business profile", "description": "Name, link, WhatsApp, hours and logo" },
+      "team": { "title": "Team", "description": "Invite and remove staff" },
+      "profile": { "title": "My profile", "description": "Your name and account" },
+      "inbox": { "title": "Inbox", "description": "Coming in Phase 5" }
+    },
+    "business": {
+      "title": "Business profile",
+      "subtitle": "This is what customers see on your shop link.",
+      "staffReadOnly": "Only the owner can change these settings.",
+      "saved": "Saved.",
+      "logo": "Logo",
+      "details": "Details",
+      "slugWarning": "Changing this changes your shop link. Old links will stop working.",
+      "publicLabel": "Show my shop page publicly",
+      "publicHint": "When off, your shop link shows 'not found'.",
+      "hours": "Opening hours",
+      "saving": "Saving…",
+      "save": "Save changes"
+    },
+    "profile": {
+      "title": "My profile",
+      "saved": "Saved.",
+      "account": "Signed in as",
+      "nameLabel": "Your name",
+      "save": "Save"
+    },
+    "team": {
+      "title": "Team",
+      "subtitle": "Staff can handle orders, bookings and chats. Only owners change settings.",
+      "inviteTitle": "Invite staff",
+      "inviteDescription": "We'll email them a sign-in link. You can also send the invite on WhatsApp.",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "you": "(you)",
+      "role": { "owner": "Owner", "staff": "Staff" },
+      "pending": "Pending invites",
+      "expires": "Expires {date}",
+      "emailLabel": "Staff email",
+      "inviting": "Inviting…",
+      "invite": "Send invite",
+      "sent": "Invite sent to {email}.",
+      "notSent": "Invite created for {email}, but the email could not be sent right now. Share the link instead.",
+      "copyLink": "Copy link",
+      "shareWhatsapp": "Send on WhatsApp",
+      "removeLabel": "Remove {name}",
+      "removeConfirm": "Remove {name} from your team?",
+      "remove": "Remove",
+      "revoke": "Cancel invite"
+    }
+  },
+  "invite": {
+    "title": "Join a team on NiagaKu",
+    "subtitle": "You've been invited as staff.",
+    "invalid": "This invite link is not valid.",
+    "signInFirst": "Sign in with the email address the invite was sent to.",
+    "signIn": "Sign in to accept",
+    "status": {
+      "accepted": "This invite has already been used.",
+      "revoked": "This invite was cancelled by the owner.",
+      "expired": "This invite has expired. Ask the owner for a new one."
+    },
+    "goToApp": "Go to NiagaKu",
+    "wrongEmail": "This invite is for {invited}, but you're signed in as {current}.",
+    "switchAccount": "Sign in with another account",
+    "join": "Join {business} as staff?",
+    "joining": "Joining…",
+    "accept": "Accept invite"
+  },
+  "publicPage": {
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "chat": "Chat on WhatsApp",
+    "hours": "Opening hours",
+    "today": "today",
+    "timezone": "Times shown in {tz}.",
+    "poweredBy": "Made with NiagaKu"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or is no longer public.",
+    "home": "Go home"
+  }
+}

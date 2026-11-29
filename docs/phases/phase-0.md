@@ -1,6 +1,6 @@
 # Phase 0 — Foundation (plan)
 
-Status: **awaiting approval**
+Status: **approved 2026-11-29 · built · in review**
 
 Goal: a deployable shell. Owners sign up, create a business, invite staff and see an empty dashboard. Customers open the public business page and tap "Chat on WhatsApp".
 
@@ -69,3 +69,17 @@ Goal: a deployable shell. Owners sign up, create a business, invite staff and se
 ## Questions
 
 None blocking. Reply **"approved"** to start the build, or tell me what to change.
+
+## Build notes (changes from the plan)
+
+- **shadcn/ui components are hand-written** in `src/components/ui/` (same API and styling conventions). The shadcn registry host (ui.shadcn.com) is blocked from the build environment. `components.json` is in place, so `pnpm dlx shadcn add <component>` works from your own machine.
+- **Public page reads the `public_businesses` view only.** The separate `get_public_business` RPC would have duplicated it, so it was dropped.
+- **Extra database functions:** `get_invite`, `revoke_invite`, `list_team` (team with emails), `is_slug_available` and a `shares_business_with` helper (teammates can see each other's names).
+- **Cache Components is off** in `next.config.ts`. Almost every admin page reads the session cookie. Revisit for public catalog pages in Phase 1.
+- **Sign-in emails contain a link and a 6-digit code.** The code lets owners sign in inside the installed app, where tapping an email link opens the browser instead.
+- **Staff invites** are emailed, and the owner also gets a copyable link plus a "Send on WhatsApp" button.
+- **Settings has "My profile"** (your name) as well as Business profile and Team.
+- **Seed is a TypeScript script** (`pnpm seed`), so the same script works against local and hosted Supabase.
+- **Playwright is pinned to 1.63.0** to match the preinstalled browser in the build environment.
+- **Malay** has a `messages/ms.json` scaffold, empty for now; missing keys fall back to English.
+- **The WhatsApp button colour** was darkened to `#0f7a40` to pass AA contrast (5.4:1).

@@ -1,0 +1,2 @@
+-- Demo data is created by `pnpm seed` (scripts/seed.ts) so the same script works
+-- against local and hosted Supabase. This file is intentionally empty.
