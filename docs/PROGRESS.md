@@ -8,8 +8,8 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 | Phase | Plan | Build | Review |
 |---|---|---|---|
 | 0 — Foundation | [approved](./phases/phase-0.md) | done | done (CI green) |
-| 1 — WhatsApp order catalog | [approved](./phases/phase-1.md) | done | done — awaiting "next phase" |
-| 2 — Pre-orders, slots, appointments | — | — | — |
+| 1 — WhatsApp order catalog | [approved](./phases/phase-1.md) | done | done (CI green) |
+| 2 — Pre-orders, slots, appointments | [written, awaiting approval](./phases/phase-2.md) | — | — |
 | 3 — CRM, loyalty, invoices | — | — | — |
 | 4 — Cloud API notifications | — | — | — |
 | 5 — Chatbot and team inbox | — | — | — |
@@ -38,7 +38,8 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 
 ## Next
 
-- Wait for "next phase", then write `docs/phases/phase-2.md` (pre-orders, pickup slots, appointments) and wait for "approved".
+- 2026-11-30: Phase 1 CI run #2 green. Owner said "next phase"; wrote `docs/phases/phase-2.md`.
+- Wait for "approved" on the Phase 2 plan, then build it.
 - Before real users: deploy (README → Deploy), set custom SMTP, paste email templates into the hosted Supabase dashboard.
 
 ## Known issues / shortcuts
