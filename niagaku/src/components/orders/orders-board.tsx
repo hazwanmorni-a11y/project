@@ -18,6 +18,7 @@ import { ORDER_STATUSES, type Fulfilment, type OrderItem, type OrderStatus } fro
 import { formatPhoneForDisplay } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/time";
+import { formatSlot, formatTimeOfDay } from "@/lib/schedule/dates";
 import { cn } from "@/lib/utils";
 import { buildWaLink } from "@/lib/whatsapp/link";
 import { StatusBadge } from "./status-badge";
@@ -38,13 +39,14 @@ export type BoardOrder = {
   token: string;
   order_date: string;
   created_at: string;
+  scheduled_for: string | null;
 };
 
 type View = "list" | "kanban";
 const VIEW_KEY = "niagaku:orders-view";
 
 function timeOf(iso: string, tz: string) {
-  return formatDateTime(new Date(iso), tz).split(", ").pop() ?? "";
+  return formatTimeOfDay(iso, tz);
 }
 
 export function OrdersBoard({
@@ -185,6 +187,13 @@ export function OrdersBoard({
         <Stat label={t("open")} value={String(totals.open)} />
       </div>
 
+      <a
+        href={`/app/${businessId}/prep?date=${date}`}
+        className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {t("prepLink")}
+      </a>
+
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <span
           className={cn("size-2 rounded-full", live ? "bg-primary" : "bg-muted-foreground/40")}
@@ -310,7 +319,16 @@ function OrderCard({
       <div className="flex items-center gap-2">
         <span className="font-semibold">{order.order_no}</span>
         {!compact ? <StatusBadge status={order.status} label={statusLabel} /> : null}
-        <span className="ml-auto text-xs text-muted-foreground">{timeOf(order.created_at, timezone)}</span>
+        {order.scheduled_for ? (
+          <span
+            className="ml-auto rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900"
+            data-testid="pickup-time"
+          >
+            🕒 {timeOf(order.scheduled_for, timezone)}
+          </span>
+        ) : (
+          <span className="ml-auto text-xs text-muted-foreground">{timeOf(order.created_at, timezone)}</span>
+        )}
       </div>
       <div className="flex items-center gap-2 text-sm">
         {order.fulfilment === "delivery" ? (
@@ -401,6 +419,7 @@ function OrderSheet({
           <StatusBadge status={order.status} label={ts(order.status)} />
           <span className="text-muted-foreground">
             {order.fulfilment === "delivery" ? t("delivery") : t("pickup")}
+            {order.scheduled_for ? ` · ${formatSlot(order.scheduled_for, timezone)}` : ""}
           </span>
           <a
             href={`tel:${order.customer_phone}`}

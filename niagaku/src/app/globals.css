@@ -77,11 +77,11 @@
   body * {
     visibility: hidden;
   }
-  .print-poster,
-  .print-poster * {
+  .print-area,
+  .print-area * {
     visibility: visible;
   }
-  .print-poster {
+  .print-area {
     position: absolute;
     inset: 0;
   }

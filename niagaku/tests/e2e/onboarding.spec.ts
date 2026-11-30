@@ -40,8 +40,8 @@ test("new owner signs up with a magic link and completes onboarding on a phone",
   // Mobile bottom navigation works; a new shop has no orders yet; later phases show placeholders.
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orders" }).click();
   await expect(page.getByText("No orders on this day yet.")).toBeVisible();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Bookings" }).click();
-  await expect(page.getByText("Coming in Phase 2").first()).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" }).click();
+  await expect(page.getByText("No reminders to send")).toBeVisible();
 });
 
 test("protected pages redirect to sign-in", async ({ page }) => {

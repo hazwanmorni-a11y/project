@@ -16,6 +16,7 @@ import { cartTotalCents, setQuantity, toOrderItems, type CartLine } from "@/lib/
 import { formatMoney, type CurrencyCode } from "@/lib/money";
 import { checkoutSchema, type CheckoutFormValues, type CheckoutInput } from "@/lib/validation/order";
 import { QuantityStepper } from "./product-sheet";
+import { WhenPicker } from "./when-picker";
 
 const CUSTOMER_KEY = "niagaku:customer";
 
@@ -36,7 +37,10 @@ export function CartSheet({
   lines,
   onLinesChange,
   currency,
-  isOpen,
+  canAsap,
+  canPreorder,
+  timezone,
+  today,
   opensAt,
   placed,
   onPlaced,
@@ -47,7 +51,10 @@ export function CartSheet({
   lines: CartLine[];
   onLinesChange: (lines: CartLine[]) => void;
   currency: CurrencyCode;
-  isOpen: boolean;
+  canAsap: boolean;
+  canPreorder: boolean;
+  timezone: string;
+  today: string;
   opensAt: string | null;
   placed: PlacedOrder | null;
   onPlaced: (order: PlacedOrder) => void;
@@ -56,10 +63,19 @@ export function CartSheet({
   const [serverError, setServerError] = useState<string | null>(null);
   const form = useForm<CheckoutFormValues, unknown, CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { customer_name: "", customer_phone: "", fulfilment: "pickup", address: "", notes: "" },
+    defaultValues: {
+      customer_name: "",
+      customer_phone: "",
+      fulfilment: "pickup",
+      address: "",
+      notes: "",
+      scheduled_for: "",
+    },
   });
-  const { register, handleSubmit, control, formState, setError, getValues, reset } = form;
+  const { register, handleSubmit, control, formState, setError, getValues, reset, setValue } = form;
   const fulfilment = useWatch({ control, name: "fulfilment" });
+  const scheduledFor = useWatch({ control, name: "scheduled_for" });
+  const canCheckout = canAsap || canPreorder;
   const total = cartTotalCents(lines);
 
   useEffect(() => {
@@ -70,6 +86,10 @@ export function CartSheet({
   const submit = handleSubmit(async () => {
     setServerError(null);
     const raw = getValues();
+    if (!canAsap && !raw.scheduled_for) {
+      setError("scheduled_for", { message: t("when.required") });
+      return;
+    }
     const result = await placeOrderAction(slug, raw, toOrderItems(lines));
     if (!result.ok) {
       for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
@@ -122,7 +142,7 @@ export function CartSheet({
       footer={
         lines.length ? (
           <div className="grid gap-2">
-            {!isOpen ? (
+            {!canCheckout ? (
               <Alert>
                 {t("closedCheckout")}
                 {opensAt ? ` ${opensAt}.` : ""}
@@ -133,7 +153,7 @@ export function CartSheet({
               form="checkout-form"
               size="lg"
               variant="whatsapp"
-              disabled={!isOpen || formState.isSubmitting}
+              disabled={!canCheckout || formState.isSubmitting}
             >
               <MessageCircle />
               {formState.isSubmitting
@@ -207,6 +227,18 @@ export function CartSheet({
                 {...register("customer_phone")}
               />
             </Field>
+            {canCheckout ? (
+              <WhenPicker
+                slug={slug}
+                timezone={timezone}
+                today={today}
+                canAsap={canAsap}
+                canPreorder={canPreorder}
+                value={scheduledFor || null}
+                onChange={(v) => setValue("scheduled_for", v ?? "", { shouldValidate: false })}
+                error={formState.errors.scheduled_for?.message}
+              />
+            ) : null}
             <fieldset className="grid gap-2">
               <legend className="mb-1 text-sm font-medium">{t("fulfilment")}</legend>
               <div className="grid grid-cols-2 gap-2">

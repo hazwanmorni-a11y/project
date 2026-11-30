@@ -1,16 +1,34 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ChevronRight, MessageCircle, QrCode, Store, User, UserRound, Users } from "lucide-react";
+import {
+  BellRing,
+  CalendarClock,
+  ChevronRight,
+  MessageCircle,
+  QrCode,
+  Scissors,
+  Store,
+  User,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { getBusinessContext } from "@/lib/auth";
 
 export default async function SettingsIndex({ params }: PageProps<"/app/[businessId]/settings">) {
   const { businessId } = await params;
-  await getBusinessContext(businessId);
+  const { business } = await getBusinessContext(businessId);
   const t = await getTranslations("settings");
   const base = `/app/${businessId}`;
   const links = [
     { href: `${base}/share`, key: "share", icon: QrCode },
+    { href: `${base}/settings/schedule`, key: "schedule", icon: CalendarClock },
+    ...(business.mode === "both"
+      ? [
+          { href: `${base}/services`, key: "services", icon: Scissors },
+          { href: `${base}/today`, key: "today", icon: BellRing },
+        ]
+      : []),
     { href: `${base}/settings/business`, key: "business", icon: Store },
     { href: `${base}/settings/team`, key: "team", icon: Users },
     { href: `${base}/settings/profile`, key: "profile", icon: User },

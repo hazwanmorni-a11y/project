@@ -66,7 +66,7 @@ export function QrShare({
       </Card>
 
       {/* A4 poster: shown as a preview here, printed alone (see globals.css). */}
-      <div className="print-poster mx-auto w-full max-w-md rounded-xl border bg-white p-8 text-center text-gray-900 shadow-sm print:max-w-none print:rounded-none print:border-0 print:shadow-none">
+      <div className="print-area mx-auto w-full max-w-md rounded-xl border bg-white p-8 text-center text-gray-900 shadow-sm print:max-w-none print:rounded-none print:border-0 print:shadow-none">
         {logoUrl ? (
           <div className="relative mx-auto mb-4 size-24 overflow-hidden rounded-2xl">
             <Image src={logoUrl} alt="" fill sizes="96px" className="object-cover" unoptimized />

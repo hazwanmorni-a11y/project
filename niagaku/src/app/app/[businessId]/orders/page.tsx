@@ -22,7 +22,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<"/a
   const { data: orders } = await supabase
     .from("orders")
     .select(
-      "id, order_no, seq, customer_name, customer_phone, items, item_count, subtotal_cents, fulfilment, address, notes, status, token, order_date, created_at",
+      "id, order_no, seq, customer_name, customer_phone, items, item_count, subtotal_cents, fulfilment, address, notes, status, token, order_date, created_at, scheduled_for",
     )
     .eq("business_id", businessId)
     .eq("order_date", date)

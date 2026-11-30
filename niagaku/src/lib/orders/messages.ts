@@ -1,4 +1,5 @@
 import { formatMoney, type CurrencyCode } from "../money";
+import { formatSlot } from "../schedule/dates";
 import type { Fulfilment, OrderItem, OrderStatus } from "./types";
 
 export type OrderMessageInput = {
@@ -12,6 +13,9 @@ export type OrderMessageInput = {
   customer_name: string;
   notes: string | null;
   status_url: string;
+  /** Pre-orders: pickup/delivery time, shown in the business time zone. */
+  scheduled_for?: string | null;
+  timezone?: string;
 };
 
 function delta(cents: number, currency: CurrencyCode): string {
@@ -36,6 +40,7 @@ export function buildOrderMessage(o: OrderMessageInput): string {
     `*Total: ${formatMoney(o.subtotal_cents, o.currency)}*${o.fulfilment === "delivery" ? " (excl. delivery)" : ""}`,
   );
   lines.push(o.fulfilment === "delivery" ? `🛵 Delivery to: ${o.address ?? ""}` : "🛍️ Pickup");
+  if (o.scheduled_for) lines.push(`🕒 ${formatSlot(o.scheduled_for, o.timezone ?? "Asia/Brunei")}`);
   lines.push(`👤 ${o.customer_name}`);
   if (o.notes) lines.push(`📝 ${o.notes}`);
   lines.push("", `Order status: ${o.status_url}`);

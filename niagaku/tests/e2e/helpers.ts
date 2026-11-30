@@ -26,8 +26,16 @@ export async function getMagicLink(to: string, since: number): Promise<string> {
   throw new Error(`No email for ${to}`);
 }
 
-/** Sign in through the real magic-link flow. */
-export async function signIn(page: Page, email: string, next?: string): Promise<void> {
+/**
+ * Sign in through the real magic-link flow. Owners of several businesses land on
+ * the business chooser; `business` picks one (default Warung Demo).
+ */
+export async function signIn(
+  page: Page,
+  email: string,
+  next?: string,
+  business = "Warung Demo",
+): Promise<void> {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
   const since = Date.now();
   await page.getByLabel("Email").fill(email);
@@ -35,4 +43,11 @@ export async function signIn(page: Page, email: string, next?: string): Promise<
   await expect(page.getByText(`We sent a sign-in link to ${email}`)).toBeVisible();
   const link = await getMagicLink(email, since);
   await page.goto(link);
+  if (new URL(page.url()).pathname === "/app") {
+    const choice = page.getByRole("link", { name: new RegExp(business) });
+    if (await choice.isVisible().catch(() => false)) {
+      await choice.click();
+      await page.waitForURL(/\/app\/[0-9a-f-]+$/);
+    }
+  }
 }

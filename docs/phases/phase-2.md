@@ -1,6 +1,6 @@
 # Phase 2 — Pre-orders, pickup slots, appointments (plan)
 
-Status: **awaiting approval**
+Status: **approved 2026-11-30 · built · in review**
 
 Goal: customers can order ahead for a pickup time, and service businesses (barbers, tutors, tailors) can take appointments. Everything is saved first, then confirmed by click-to-chat. Customers can view, reschedule or cancel from a private link. Reminders are queued and appear on a **Today** screen as one-tap WhatsApp buttons. Phase 4 will send them automatically.
 
@@ -136,3 +136,17 @@ Goal: customers can order ahead for a pickup time, and service businesses (barbe
 ## Questions
 
 None blocking. Reply **"approved"** to build, or tell me what to change.
+
+## Build notes (changes from the plan)
+
+- **`blocked_until` is a normal column**, not a generated one. Postgres won't generate a column from timestamp arithmetic. The functions set it to end time plus buffer, and the anti-double-booking constraint uses it directly.
+- **Rescheduling keeps the same team member if they're free**; otherwise it moves to anyone free at the new time. A customer reschedule puts the booking back to *pending* unless auto-confirm is on.
+- **The "Booking confirmed" message is only queued when a team member confirms**, not when a customer books with auto-confirm on.
+- **The pre-order reminder is 1 hour before pickup.** Reminders that would already be in the past (e.g. a booking made 1 hour before) aren't queued.
+- **Concurrency races are in `pnpm test:concurrency`** (exactly 1 of 20 wins the same appointment; exactly 3 of 20 get a 3-place slot). They run in CI.
+- **Bugs found and fixed in review:**
+  - The orders board showed "11:00 am" while checkout showed "11:00am". All times now use the same formatter.
+  - `dayLabel` crashed when called without a "today" date (Closed dates list, week header). Fixed and unit-tested.
+- **Tests were updated for intended behaviour changes:**
+  - The demo owner now owns two businesses, so sign-in shows the business chooser.
+  - A closed shop with pickup times now offers pre-orders instead of blocking checkout.

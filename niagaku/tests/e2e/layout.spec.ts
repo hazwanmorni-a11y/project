@@ -27,9 +27,26 @@ test("no horizontal scroll on signed-in screens", async ({ page }) => {
     "/settings",
     "/settings/business",
     "/settings/team",
+    "/settings/schedule",
+    "/today",
+    "/prep",
   ]) {
     await page.goto(base + path);
     await expect(page.locator("main h1").first()).toBeVisible();
+    await noHorizontalOverflow(page);
+  }
+});
+
+test("no horizontal scroll on appointment screens (Gunting Demo)", async ({ page }) => {
+  await signIn(page, "owner@warungdemo.test", undefined, "Gunting Demo");
+  const base = page.url();
+  for (const path of ["", "/bookings", "/bookings?view=week", "/services", "/today", "/settings/schedule"]) {
+    await page.goto(base + path);
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await noHorizontalOverflow(page);
+  }
+  for (const path of ["/b/gunting-demo", "/b/gunting-demo/book"]) {
+    await page.goto(path);
     await noHorizontalOverflow(page);
   }
 });

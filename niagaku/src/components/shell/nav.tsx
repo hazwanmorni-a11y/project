@@ -4,41 +4,54 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  BellRing,
   CalendarDays,
   Home,
   MessageCircle,
   Package,
+  Scissors,
   Settings,
   ShoppingBag,
   Users,
   type LucideIcon,
 } from "lucide-react";
+
+export type BusinessMode = "orders" | "appointments" | "both";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; key: string; icon: LucideIcon; mobile: boolean; exact?: boolean };
+type NavItem = { href: string; key: string; icon: LucideIcon; exact?: boolean };
 
-function items(base: string): NavItem[] {
-  return [
-    { href: base, key: "dashboard", icon: Home, mobile: true, exact: true },
-    { href: `${base}/orders`, key: "orders", icon: ShoppingBag, mobile: true },
-    { href: `${base}/products`, key: "products", icon: Package, mobile: true },
-    { href: `${base}/bookings`, key: "bookings", icon: CalendarDays, mobile: true },
-    { href: `${base}/customers`, key: "customers", icon: Users, mobile: false },
-    { href: `${base}/inbox`, key: "inbox", icon: MessageCircle, mobile: false },
-    { href: `${base}/settings`, key: "settings", icon: Settings, mobile: true },
+const MOBILE: Record<BusinessMode, string[]> = {
+  orders: ["dashboard", "orders", "products", "today", "settings"],
+  appointments: ["dashboard", "bookings", "services", "today", "settings"],
+  both: ["dashboard", "orders", "bookings", "products", "settings"],
+};
+
+function items(base: string, mode: BusinessMode): NavItem[] {
+  const all: (NavItem & { modes: BusinessMode[] })[] = [
+    { href: base, key: "dashboard", icon: Home, exact: true, modes: ["orders", "appointments", "both"] },
+    { href: `${base}/today`, key: "today", icon: BellRing, modes: ["orders", "appointments", "both"] },
+    { href: `${base}/orders`, key: "orders", icon: ShoppingBag, modes: ["orders", "both"] },
+    { href: `${base}/products`, key: "products", icon: Package, modes: ["orders", "both"] },
+    { href: `${base}/bookings`, key: "bookings", icon: CalendarDays, modes: ["appointments", "both"] },
+    { href: `${base}/services`, key: "services", icon: Scissors, modes: ["appointments", "both"] },
+    { href: `${base}/customers`, key: "customers", icon: Users, modes: ["orders", "appointments", "both"] },
+    { href: `${base}/inbox`, key: "inbox", icon: MessageCircle, modes: ["orders", "appointments", "both"] },
+    { href: `${base}/settings`, key: "settings", icon: Settings, modes: ["orders", "appointments", "both"] },
   ];
+  return all.filter((i) => i.modes.includes(mode));
 }
 
 function isActive(pathname: string, item: NavItem) {
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export function SidebarNav({ businessId }: { businessId: string }) {
+export function SidebarNav({ businessId, mode }: { businessId: string; mode: BusinessMode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
     <nav aria-label={t("label")} className="grid gap-1">
-      {items(`/app/${businessId}`).map((item) => {
+      {items(`/app/${businessId}`, mode).map((item) => {
         const active = isActive(pathname, item);
         return (
           <Link
@@ -61,7 +74,7 @@ export function SidebarNav({ businessId }: { businessId: string }) {
   );
 }
 
-export function BottomNav({ businessId }: { businessId: string }) {
+export function BottomNav({ businessId, mode }: { businessId: string; mode: BusinessMode }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
@@ -70,8 +83,8 @@ export function BottomNav({ businessId }: { businessId: string }) {
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <ul className="grid grid-cols-5">
-        {items(`/app/${businessId}`)
-          .filter((i) => i.mobile)
+        {MOBILE[mode]
+          .map((key) => items(`/app/${businessId}`, mode).find((i) => i.key === key)!)
           .map((item) => {
             const active = isActive(pathname, item);
             return (

@@ -9,7 +9,7 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
 |---|---|---|---|
 | 0 — Foundation | [approved](./phases/phase-0.md) | done | done (CI green) |
 | 1 — WhatsApp order catalog | [approved](./phases/phase-1.md) | done | done (CI green) |
-| 2 — Pre-orders, slots, appointments | [written, awaiting approval](./phases/phase-2.md) | — | — |
+| 2 — Pre-orders, slots, appointments | [approved](./phases/phase-2.md) | done | done — awaiting "next phase" |
 | 3 — CRM, loyalty, invoices | — | — | — |
 | 4 — Cloud API notifications | — | — | — |
 | 5 — Chatbot and team inbox | — | — | — |
@@ -36,10 +36,29 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
   - Seed: menu and sample orders.
   - Tests: 93 Vitest, 114 pgTAP, concurrency script, 21 Playwright — all passing locally.
 
+- 2026-11-30: Phase 1 CI run #2 green. Owner said "next phase"; wrote `docs/phases/phase-2.md`.
+- 2026-11-30: **Phase 2 built.**
+  - Migration `20261130000000_phase2_slots_appointments.sql`:
+    - business mode and booking settings;
+    - slot_rules and blackout_dates;
+    - `orders.scheduled_for` (order_date = fulfilment date);
+    - services, staff_availability, bookings (exclusion constraint) and booking_status_events;
+    - scheduled_messages with triggers;
+    - functions: get_pickup_slots, create_booking, the token functions for the booking page, staff booking functions, get_prep_summary;
+    - Realtime on bookings.
+  - Screens:
+    - checkout "When?" step and pre-orders;
+    - `/b/[slug]/book` and `/a/[token]`;
+    - Bookings calendar (day/week, drag on desktop, sheet on phones, add booking, Realtime);
+    - Services; Settings → Schedule (mode, booking options, pickup times, closed dates, working hours);
+    - Today (due reminders with Send/Skip); prep summary (printable);
+    - navigation by mode.
+  - Seed: Warung Demo pickup slots, a closed date and pre-orders; new Gunting Demo barber.
+  - Tests: 105 Vitest, 176 pgTAP, concurrency (4 races), 24 Playwright — all passing locally.
+
 ## Next
 
-- 2026-11-30: Phase 1 CI run #2 green. Owner said "next phase"; wrote `docs/phases/phase-2.md`.
-- Wait for "approved" on the Phase 2 plan, then build it.
+- Wait for "next phase", then write `docs/phases/phase-3.md` (CRM, loyalty, receipts and invoices) and wait for "approved".
 - Before real users: deploy (README → Deploy), set custom SMTP, paste email templates into the hosted Supabase dashboard.
 
 ## Known issues / shortcuts
@@ -58,8 +77,15 @@ In a new session: read MASTER_PROMPT.md, then this file, then continue from **Ne
   - Customer-facing WhatsApp messages are English only. Malay versions come with the Phase 4 templates.
   - The customer status page polls every 20 seconds rather than using Realtime.
   - Owners can't edit orders (items, prices) after checkout, only change their status. Edits can come with invoices in Phase 3.
+- **Phase 2:**
+  - Reminders are only sent when the owner taps Send on the Today screen (automatic in Phase 4).
+  - Every team member with working hours can do every service.
+  - There's no staff time off yet (Phase 7b).
+  - Dragging bookings is desktop-only; phones use the Move form in the booking sheet.
+  - Owner-added bookings can be outside working hours by design; overlaps are still blocked.
+  - Pickup slots only limit the number of orders per slot, not the items in them.
 - **Notes for later phases:**
-  - Phase 2: `place_order` must accept `scheduled_for` (pre-orders) and check slot capacity; `is_open_at` stays for "order now".
+  - Phase 4: send `scheduled_messages` automatically. The template keys (booking_confirmed, booking_reminder_24h/2h, preorder_reminder) map to WhatsApp templates; `channel` switches to `cloud_api`.
   - Phase 3: link `orders.customer_phone` to `customers`, and add the opt-in checkbox to checkout.
   - Consider re-enabling Cache Components for public pages.
   - `lib/whatsapp/messages.ts` is the home for new message templates.

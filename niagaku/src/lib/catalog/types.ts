@@ -35,6 +35,13 @@ export type CatalogBusiness = {
   logo_url: string | null;
   opening_hours: OpeningHours;
   is_open: boolean;
+  blackout_today: boolean;
+  mode: "orders" | "appointments" | "both";
+  allow_asap: boolean;
+  has_slots: boolean;
+  has_services: boolean;
+  /** Today's date (YYYY-MM-DD) in the business time zone. */
+  today: string;
 };
 
 export type Catalog = {

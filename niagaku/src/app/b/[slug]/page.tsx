@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Clock, MapPin, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { CalendarPlus, Clock, MapPin, MessageCircle } from "lucide-react";
 import { HoursList } from "@/components/public/hours-list";
 import { BusinessAvatar } from "@/components/shell/business-avatar";
 import { Storefront } from "@/components/storefront/storefront";
@@ -42,7 +43,11 @@ export default async function PublicBusinessPage({ params }: PageProps<"/b/[slug
         time: formatHhmm(next.time),
       })
     : null;
-  const closedMessage = business.is_open ? null : (opensAt ?? t("noHours"));
+  const closedMessage = business.is_open
+    ? null
+    : business.blackout_today
+      ? t("closedToday")
+      : (opensAt ?? t("noHours"));
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-5 px-4 py-6">
@@ -73,7 +78,26 @@ export default async function PublicBusinessPage({ params }: PageProps<"/b/[slug
         <MessageCircle /> {t("chat")}
       </a>
 
-      <Storefront catalog={catalog} opensAt={opensAt} />
+      {business.mode !== "orders" && business.has_services ? (
+        <Link
+          href={`/b/${business.slug}/book`}
+          className={buttonVariants({ size: "lg", className: "w-full text-base" })}
+          data-testid="book-button"
+        >
+          <CalendarPlus /> {t("book")}
+        </Link>
+      ) : null}
+
+      {business.mode !== "appointments" ? (
+        <>
+          {!business.is_open && business.has_slots ? (
+            <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+              {t("preordersOpen")}
+            </p>
+          ) : null}
+          <Storefront catalog={catalog} opensAt={opensAt} />
+        </>
+      ) : null}
 
       <details className="rounded-xl border p-4">
         <summary className="flex cursor-pointer items-center gap-2 font-medium">

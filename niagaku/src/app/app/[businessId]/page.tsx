@@ -19,30 +19,62 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
   const t = await getTranslations("dashboard");
   const supabase = await createClient();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: business.timezone }).format(new Date());
-  const [{ data: profile }, { count: teamCount }, { data: todayOrders }, { count: productCount }] =
-    await Promise.all([
-      supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-      supabase
-        .from("business_members")
-        .select("user_id", { count: "exact", head: true })
-        .eq("business_id", businessId),
-      supabase
-        .from("orders")
-        .select("status, subtotal_cents")
-        .eq("business_id", businessId)
-        .eq("order_date", today),
-      supabase
-        .from("products")
-        .select("id", { count: "exact", head: true })
-        .eq("business_id", businessId)
-        .is("archived_at", null),
-    ]);
+  const [
+    { data: profile },
+    { count: teamCount },
+    { data: todayOrders },
+    { count: productCount },
+    { count: dueCount },
+    { data: todayBookings },
+    { count: serviceCount },
+  ] = await Promise.all([
+    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("business_members")
+      .select("user_id", { count: "exact", head: true })
+      .eq("business_id", businessId),
+    supabase
+      .from("orders")
+      .select("status, subtotal_cents")
+      .eq("business_id", businessId)
+      .eq("order_date", today),
+    supabase
+      .from("products")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", businessId)
+      .is("archived_at", null),
+    supabase
+      .from("scheduled_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", businessId)
+      .eq("status", "queued")
+      .lte("send_at", new Date().toISOString()),
+    supabase
+      .from("bookings")
+      .select("status")
+      .eq("business_id", businessId)
+      .eq("booking_date", today)
+      .in("status", ["pending", "confirmed"]),
+    supabase
+      .from("services")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", businessId)
+      .is("archived_at", null),
+  ]);
+  const sellsProducts = business.mode !== "appointments";
+  const takesBookings = business.mode !== "orders";
+  const pendingBookings = (todayBookings ?? []).filter((b) => b.status === "pending").length;
   const totals = orderTotals(todayOrders ?? []);
 
   const hours = parseOpeningHours(business.opening_hours);
   const checklist = [
     { key: "created", done: true, href: null },
-    { key: "products", done: (productCount ?? 0) > 0, href: `/app/${businessId}/products/new` },
+    ...(sellsProducts
+      ? [{ key: "products", done: (productCount ?? 0) > 0, href: `/app/${businessId}/products/new` }]
+      : []),
+    ...(takesBookings
+      ? [{ key: "services", done: (serviceCount ?? 0) > 0, href: `/app/${businessId}/services` }]
+      : []),
     { key: "logo", done: Boolean(business.logo_url), href: `/app/${businessId}/settings/business` },
     {
       key: "hours",
@@ -64,25 +96,53 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
         <InstallPrompt />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {(dueCount ?? 0) > 0 ? (
         <Link
-          href={`/app/${businessId}/orders`}
-          className="rounded-xl border p-4 hover:bg-accent"
-          data-testid="stat-orders"
+          href={`/app/${businessId}/today`}
+          className="flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 hover:bg-amber-100"
+          data-testid="due-banner"
         >
-          <p className="text-sm text-muted-foreground">{t("stats.orders")}</p>
-          <p className="text-3xl font-bold tabular-nums">{totals.count}</p>
+          <span className="text-2xl" aria-hidden>
+            🔔
+          </span>
+          <span className="flex-1 font-medium">{t("dueMessages", { count: dueCount ?? 0 })}</span>
+          <span className="text-sm font-semibold">{t("open")} →</span>
         </Link>
-        <Link href={`/app/${businessId}/orders`} className="rounded-xl border p-4 hover:bg-accent">
-          <p className="text-sm text-muted-foreground">{t("stats.revenue")}</p>
-          <p className="text-3xl font-bold tabular-nums">
-            {formatMoney(totals.revenue_cents, business.currency)}
-          </p>
-        </Link>
-        <Link href={`/app/${businessId}/orders`} className="rounded-xl border p-4 hover:bg-accent">
-          <p className="text-sm text-muted-foreground">{t("stats.open")}</p>
-          <p className="text-3xl font-bold tabular-nums">{totals.open}</p>
-        </Link>
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {sellsProducts ? (
+          <>
+            <Link
+              href={`/app/${businessId}/orders`}
+              className="rounded-xl border p-4 hover:bg-accent"
+              data-testid="stat-orders"
+            >
+              <p className="text-sm text-muted-foreground">{t("stats.orders")}</p>
+              <p className="text-3xl font-bold tabular-nums">{totals.count}</p>
+            </Link>
+            <Link href={`/app/${businessId}/orders`} className="rounded-xl border p-4 hover:bg-accent">
+              <p className="text-sm text-muted-foreground">{t("stats.revenue")}</p>
+              <p className="text-3xl font-bold tabular-nums">
+                {formatMoney(totals.revenue_cents, business.currency)}
+              </p>
+            </Link>
+          </>
+        ) : null}
+        {takesBookings ? (
+          <Link href={`/app/${businessId}/bookings`} className="rounded-xl border p-4 hover:bg-accent">
+            <p className="text-sm text-muted-foreground">{t("stats.bookingsToday")}</p>
+            <p className="text-3xl font-bold tabular-nums">{todayBookings?.length ?? 0}</p>
+            {pendingBookings ? (
+              <p className="text-sm text-amber-700">{t("stats.pending", { count: pendingBookings })}</p>
+            ) : null}
+          </Link>
+        ) : (
+          <Link href={`/app/${businessId}/orders`} className="rounded-xl border p-4 hover:bg-accent">
+            <p className="text-sm text-muted-foreground">{t("stats.open")}</p>
+            <p className="text-3xl font-bold tabular-nums">{totals.open}</p>
+          </Link>
+        )}
       </div>
 
       <ShareLinkCard
@@ -125,19 +185,15 @@ export default async function DashboardPage({ params }: PageProps<"/app/[busines
         </Card>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {(["bookings", "customers"] as const).map((key, i) => (
-          <Card key={key}>
-            <CardHeader>
-              <CardDescription>{t(`stats.${key}`)}</CardDescription>
-              <CardTitle className="text-3xl">—</CardTitle>
-              <Badge variant="muted" className="w-fit">
-                {t("comingIn", { phase: i + 2 })}
-              </Badge>
-            </CardHeader>
-          </Card>
-        ))}
-      </div>
+      <Card>
+        <CardHeader>
+          <CardDescription>{t("stats.customers")}</CardDescription>
+          <CardTitle className="text-3xl">—</CardTitle>
+          <Badge variant="muted" className="w-fit">
+            {t("comingIn", { phase: 3 })}
+          </Badge>
+        </CardHeader>
+      </Card>
     </div>
   );
 }

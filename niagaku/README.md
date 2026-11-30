@@ -19,7 +19,8 @@ pnpm seed                     # creates "Warung Demo" + demo owner/staff
 pnpm dev                      # http://localhost:3000
 ```
 
-- Demo shop page (catalog + checkout): http://localhost:3000/b/warung-demo
+- Demo shop page (catalog + checkout + pre-orders): http://localhost:3000/b/warung-demo
+- Demo barber (appointments): http://localhost:3000/b/gunting-demo — same owner login; barbers `rizal@guntingdemo.test`, `hakim@guntingdemo.test`
 - The demo shop's hours are 7am–10pm Brunei time. Outside those hours checkout is blocked by design; change the hours in Business profile to test at night.
 - Sign in as the demo owner: go to `/login`, enter `owner@warungdemo.test`, then open the email in **Mailpit** at http://127.0.0.1:54324 (all local emails land there). Staff: `staff@warungdemo.test`.
 - Faster `supabase start`: skip services we don't use yet:
@@ -47,7 +48,7 @@ pnpm format:check    # Prettier
 pnpm typecheck       # route types + tsc --noEmit
 pnpm test            # Vitest unit tests (money, phone, time/hours, WhatsApp links, validation)
 pnpm test:db         # pgTAP RLS/tenancy + checkout rules (needs local Supabase running)
-pnpm test:concurrency   # 25 simultaneous checkouts: daily limit never oversold, order numbers gap-free
+pnpm test:concurrency   # races: daily limits, gap-free order numbers, no double booking, pickup-slot capacity
 pnpm build && pnpm test:e2e   # Playwright (needs local Supabase + seed; starts `pnpm start`)
 ```
 
@@ -66,7 +67,7 @@ CI runs all of the above on every push that touches `niagaku/` ([`.github/workfl
    ```
 3. **Auth → URL configuration:** Site URL = your production URL (e.g. `https://niagaku.vercel.app`). Add `https://<your-domain>/**` to Redirect URLs.
 4. **Auth → Email templates:** paste `supabase/templates/magic_link.html` into **Magic Link** and `supabase/templates/confirmation.html` into **Confirm signup**. These use token-hash links so a link opened on another device or in the Gmail in-app browser still works.
-5. **Realtime:** the migration adds `orders` to the `supabase_realtime` publication. Check Database → Publications shows it, otherwise the orders board won't update live.
+5. **Realtime:** the migrations add `orders` and `bookings` to the `supabase_realtime` publication. Check Database → Publications shows it, otherwise the orders board won't update live.
 6. **Auth → SMTP:** set up a custom SMTP sender (e.g. Resend, Postmark) before real users. Supabase's built-in sender allows only a few emails per hour.
 7. (Optional) seed demo data into the hosted project:
    `NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SECRET_KEY=… pnpm exec tsx scripts/seed.ts`
@@ -92,10 +93,12 @@ niagaku/
   messages/            UI text (en.json; ms.json falls back to English per key)
   public/sw.js         service worker (offline app shell)
   scripts/seed.ts      demo data (Warung Demo)
-  src/app/             routes: /, /login, /auth/*, /onboarding, /app/[businessId]/* (orders, products, share, settings),
-                       /invite/[token], /b/[slug] (catalog), /o/[token] (order status), /offline
+  src/app/             routes: /, /login, /auth/*, /onboarding,
+                       /app/[businessId]/* (today, orders, prep, products, bookings, services, share, settings/*),
+                       /invite/[token], /b/[slug] (catalog), /b/[slug]/book, /o/[token] (order), /a/[token] (booking), /offline
   src/components/      ui/ (shadcn-style), shell/, business/, pwa/
   src/lib/             business logic: money, phone, time, hours, slug, catalog/ (pricing, cart), orders/ (messages, totals),
+                       schedule/ (dates, reminder texts), bookings/ (messages),
                        whatsapp/, validation/, actions/, supabase/
   supabase/migrations  schema + RLS (only change the DB through migrations)
   supabase/tests       pgTAP RLS tests

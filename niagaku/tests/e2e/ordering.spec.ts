@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ALWAYS_CLOSED, ALWAYS_OPEN, admin, randomPhone, setDemoHours } from "./admin";
+import { ALWAYS_OPEN, admin, randomPhone, setDemoHours } from "./admin";
 import { signIn } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
@@ -123,19 +123,4 @@ test("owner adds a product with an option; staff-style sold-out toggle hides it 
 
   // Clean up: archive the test product.
   await admin.from("products").update({ archived_at: new Date().toISOString() }).eq("name", name);
-});
-
-test("checkout is blocked while the shop is closed", async ({ page }) => {
-  await setDemoHours(ALWAYS_CLOSED);
-  try {
-    await page.goto("/b/warung-demo");
-    await expect(page.getByTestId("open-status")).toHaveText("Closed now");
-    await page.getByRole("button", { name: "Add Kopi O" }).click();
-    await page.getByRole("button", { name: "Add · B$1.00" }).click();
-    await page.getByTestId("view-cart").click();
-    await expect(page.getByText("The shop is closed right now")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Send order on WhatsApp/ })).toBeDisabled();
-  } finally {
-    await setDemoHours(ALWAYS_OPEN);
-  }
 });

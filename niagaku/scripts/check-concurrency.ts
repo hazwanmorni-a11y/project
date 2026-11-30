@@ -80,7 +80,120 @@ async function main() {
     console.error("FAIL");
     process.exit(1);
   }
+  await bookingRace();
+  await slotRace();
   console.log("PASS");
+}
+
+/** 20 customers try to book the same barber at the same time: exactly one wins. */
+async function bookingRace() {
+  const slug = `race-${Date.now().toString(36)}`;
+  const email = `${slug}@race.test`;
+  const { data: user } = await admin.auth.admin.createUser({ email, email_confirm: true });
+  const { data: biz } = await admin
+    .from("businesses")
+    .insert({
+      name: "Race Test",
+      slug,
+      category: "barber_salon",
+      whatsapp_number: "+6737000001",
+      mode: "appointments",
+    })
+    .select("id")
+    .single();
+  try {
+    await admin
+      .from("business_members")
+      .insert({ business_id: biz!.id, user_id: user.user!.id, role: "owner" });
+    await admin.from("staff_availability").insert(
+      [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+        business_id: biz!.id,
+        user_id: user.user!.id,
+        weekday,
+        start_time: "09:00",
+        end_time: "17:00",
+      })),
+    );
+    const { data: service } = await admin
+      .from("services")
+      .insert({ business_id: biz!.id, name: "Cut", duration_minutes: 30, price_cents: 800 })
+      .select("id")
+      .single();
+    const day = new Date(Date.now() + 3 * 86_400_000);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Brunei" }).format(day);
+    const start = new Date(`${date}T10:00:00+08:00`).toISOString();
+    const results = await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        anon().rpc("create_booking", {
+          p_slug: slug,
+          p_payload: {
+            service_id: service!.id,
+            start_at: start,
+            customer_name: `Racer ${i}`,
+            customer_phone: `+67388${String(10000 + i).padStart(5, "0")}`,
+          },
+        }),
+      ),
+    );
+    const won = results.filter((r) => !r.error).length;
+    const taken = results.filter((r) => r.error?.message === "slot_taken").length;
+    console.log(`booking race: attempts=20 won=${won} slot_taken=${taken}`);
+    if (won !== 1 || taken !== 19) throw new Error("FAIL: double booking possible");
+  } finally {
+    await admin.from("businesses").delete().eq("id", biz!.id);
+    await admin.auth.admin.deleteUser(user.user!.id);
+  }
+}
+
+/** 20 customers race for a pickup slot with room for 3: exactly 3 win. */
+async function slotRace() {
+  const slug = `slots-${Date.now().toString(36)}`;
+  const { data: biz } = await admin
+    .from("businesses")
+    .insert({ name: "Slot Race", slug, category: "food", whatsapp_number: "+6737000002", order_prefix: "SR" })
+    .select("id")
+    .single();
+  try {
+    await admin.from("slot_rules").insert(
+      [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+        business_id: biz!.id,
+        weekday,
+        start_time: "11:00",
+        end_time: "12:00",
+        slot_minutes: 30,
+        max_orders_per_slot: 3,
+        lead_minutes: 0,
+      })),
+    );
+    const { data: product } = await admin
+      .from("products")
+      .insert({ business_id: biz!.id, name: "Item", price_cents: 100 })
+      .select("id")
+      .single();
+    const day = new Date(Date.now() + 2 * 86_400_000);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Brunei" }).format(day);
+    const slot = new Date(`${date}T11:00:00+08:00`).toISOString();
+    const results = await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        anon().rpc("place_order", {
+          p_slug: slug,
+          p_payload: {
+            customer_name: `Slot ${i}`,
+            customer_phone: `+67387${String(10000 + i).padStart(5, "0")}`,
+            fulfilment: "pickup",
+            scheduled_for: slot,
+            items: [{ product_id: product!.id, quantity: 1, options: [] }],
+          },
+        }),
+      ),
+    );
+    const won = results.filter((r) => !r.error).length;
+    const full = results.filter((r) => r.error?.message === "slot_full").length;
+    console.log(`slot race: attempts=20 won=${won} slot_full=${full}`);
+    if (won !== 3 || full !== 17) throw new Error("FAIL: slot capacity exceeded");
+  } finally {
+    await admin.from("businesses").delete().eq("id", biz!.id);
+  }
 }
 
 main().catch((e) => {

@@ -11,6 +11,7 @@ import { formatMoney, type CurrencyCode } from "@/lib/money";
 import type { Fulfilment, OrderItem, OrderStatus } from "@/lib/orders/types";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/time";
+import { formatSlot } from "@/lib/schedule/dates";
 import { cn } from "@/lib/utils";
 import { buildWaLink } from "@/lib/whatsapp";
 
@@ -27,6 +28,7 @@ type PublicOrder = {
   address: string | null;
   notes: string | null;
   created_at: string;
+  scheduled_for: string | null;
   business: {
     name: string;
     slug: string;
@@ -67,6 +69,18 @@ export default async function OrderStatusPage({ params }: PageProps<"/o/[token]"
         <h1 className="text-2xl font-bold">{t("title", { orderNo: order.order_no })}</h1>
         <StatusBadge status={order.status} label={ts(order.status)} className="text-sm" />
       </div>
+
+      {order.scheduled_for ? (
+        <p
+          className="rounded-lg bg-secondary px-4 py-3 font-medium text-secondary-foreground"
+          data-testid="pickup-time"
+        >
+          🕒{" "}
+          {t(order.fulfilment === "delivery" ? "deliveryAt" : "pickupAt", {
+            time: formatSlot(order.scheduled_for, tz),
+          })}
+        </p>
+      ) : null}
 
       <Card>
         <CardContent className="pt-5">

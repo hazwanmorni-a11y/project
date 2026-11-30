@@ -5,11 +5,14 @@
  *
  *   pnpm seed
  *
- * Seeds the business, an owner and a staff member (Phase 0), and the menu with
- * options plus sample orders for today and yesterday (Phase 1).
+ * Seeds the business, an owner and a staff member (Phase 0), the menu with
+ * options plus sample orders for today and yesterday (Phase 1), pickup slots,
+ * a closed date and pre-orders, and a second demo business "Gunting Demo"
+ * (barber) with services, working hours and bookings (Phase 2).
  */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/lib/supabase/database.types";
+import { addDays, localDateString, localToInstant } from "../src/lib/schedule/dates";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secret = process.env.SUPABASE_SECRET_KEY;
@@ -94,10 +97,14 @@ async function main() {
 
   await seedMenu(saved.id);
   await seedOrders(saved.id, ownerId);
+  await seedPickupSlots(saved.id);
+  const gunting = await seedGunting(ownerId);
 
   console.log(`Seeded Warung Demo (${saved.id})`);
   console.log(`  Public page: /b/${DEMO.slug}`);
   console.log(`  Owner: ${DEMO.owner.email}   Staff: ${DEMO.staff.email}  (sign in with magic link)`);
+  console.log(`Seeded Gunting Demo (${gunting}) — barber with appointments`);
+  console.log(`  Public page: /b/gunting-demo   Barbers: ${BARBERS.map((b) => b.email).join(", ")}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -388,6 +395,273 @@ async function seedOrders(businessId: string, ownerId: string) {
     ]);
   }
   await admin.from("order_counters").upsert({ business_id: businessId, last_seq: seq });
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2: pickup slots and pre-orders (Warung Demo), appointments (Gunting Demo)
+// ---------------------------------------------------------------------------
+const TZ = "Asia/Brunei";
+const randomToken = () =>
+  [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+async function seedPickupSlots(businessId: string) {
+  const { count } = await admin
+    .from("slot_rules")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", businessId);
+  if (count && count > 0) return;
+  // Lunch pickups every 30 minutes, 8 orders per slot, every day except Friday.
+  await admin.from("slot_rules").insert(
+    [1, 2, 3, 4, 6, 7].map((weekday) => ({
+      business_id: businessId,
+      weekday,
+      start_time: "11:00",
+      end_time: "14:00",
+      slot_minutes: 30,
+      max_orders_per_slot: 8,
+      lead_minutes: 30,
+    })),
+  );
+  await admin
+    .from("blackout_dates")
+    .upsert(
+      { business_id: businessId, date: "2027-03-10", reason: "Hari Raya Aidilfitri (example)" },
+      { onConflict: "business_id,date" },
+    );
+
+  // Two pre-orders for tomorrow lunchtime.
+  const tomorrow = addDays(localDateString(new Date(), TZ), 1);
+  const { data: last } = await admin
+    .from("order_counters")
+    .select("last_seq")
+    .eq("business_id", businessId)
+    .maybeSingle();
+  const { data: katok } = await admin
+    .from("products")
+    .select("id, price_cents")
+    .eq("business_id", businessId)
+    .eq("name", "Nasi Katok Ayam")
+    .single();
+  if (!katok) return;
+  let seq = last?.last_seq ?? 0;
+  for (const [name, phone, time, qty] of [
+    ["Pg. Hafiz", "+6738111101", "12:00", 10],
+    ["Office Lunch (Ms Lim)", "+6738111102", "12:30", 15],
+  ] as const) {
+    seq++;
+    const item = {
+      product_id: katok.id,
+      name: "Nasi Katok Ayam",
+      quantity: qty,
+      base_price_cents: katok.price_cents,
+      unit_price_cents: katok.price_cents,
+      options: [{ group: "Sambal", choice: "Normal", price_delta_cents: 0 }],
+      line_total_cents: katok.price_cents * qty,
+    };
+    await admin.from("orders").insert({
+      business_id: businessId,
+      seq,
+      order_no: `WD-${String(seq).padStart(4, "0")}`,
+      customer_name: name,
+      customer_phone: phone,
+      items: [item],
+      item_count: qty,
+      subtotal_cents: item.line_total_cents,
+      currency: "BND",
+      fulfilment: "pickup",
+      status: "confirmed",
+      token: randomToken(),
+      order_date: tomorrow,
+      scheduled_for: localToInstant(tomorrow, time, TZ).toISOString(),
+    });
+  }
+  await admin.from("order_counters").upsert({ business_id: businessId, last_seq: seq });
+}
+
+const BARBERS = [
+  {
+    email: "rizal@guntingdemo.test",
+    name: "Rizal (Demo Barber)",
+    days: [1, 2, 3, 4, 5, 6],
+    from: "10:00",
+    to: "18:00",
+  },
+  {
+    email: "hakim@guntingdemo.test",
+    name: "Hakim (Demo Barber)",
+    days: [2, 3, 4, 5, 6],
+    from: "12:00",
+    to: "21:00",
+  },
+];
+
+async function seedGunting(ownerId: string): Promise<string> {
+  const hours = Object.fromEntries(
+    ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [
+      d,
+      d === "sun" ? [] : [{ open: "10:00", close: "21:00" }],
+    ]),
+  );
+  const { data: biz, error } = await admin
+    .from("businesses")
+    .upsert(
+      {
+        name: "Gunting Demo",
+        slug: "gunting-demo",
+        category: "barber_salon",
+        whatsapp_number: "+6737654321",
+        order_prefix: "GD",
+        currency: "BND",
+        timezone: TZ,
+        address: "Jalan Bunga Raya, Kuala Belait, Brunei",
+        is_public: true,
+        created_by: ownerId,
+        opening_hours: hours,
+        mode: "appointments",
+        booking_lead_minutes: 30,
+        booking_step_minutes: 15,
+      },
+      { onConflict: "slug" },
+    )
+    .select("id")
+    .single();
+  if (error || !biz) throw error;
+
+  const barberIds: string[] = [];
+  for (const b of BARBERS) barberIds.push(await ensureUser(b.email, b.name));
+  await admin.from("profiles").upsert(BARBERS.map((b, i) => ({ id: barberIds[i], full_name: b.name })));
+  await admin
+    .from("business_members")
+    .upsert(
+      [
+        { business_id: biz.id, user_id: ownerId, role: "owner" as const },
+        ...barberIds.map((id) => ({ business_id: biz.id, user_id: id, role: "staff" as const })),
+      ],
+      { onConflict: "business_id,user_id" },
+    );
+
+  const { count: serviceCount } = await admin
+    .from("services")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", biz.id);
+  if (!serviceCount) {
+    await admin.from("services").insert([
+      {
+        business_id: biz.id,
+        name: "Haircut",
+        duration_minutes: 30,
+        buffer_minutes: 10,
+        price_cents: 800,
+        sort_order: 0,
+      },
+      {
+        business_id: biz.id,
+        name: "Haircut + Beard",
+        duration_minutes: 45,
+        buffer_minutes: 10,
+        price_cents: 1200,
+        sort_order: 1,
+        description: "Cut, beard trim and hot towel.",
+      },
+      {
+        business_id: biz.id,
+        name: "Kids Haircut",
+        duration_minutes: 20,
+        buffer_minutes: 5,
+        price_cents: 500,
+        sort_order: 2,
+        description: "Under 12.",
+      },
+    ]);
+  }
+  const { count: hoursCount } = await admin
+    .from("staff_availability")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", biz.id);
+  if (!hoursCount) {
+    await admin.from("staff_availability").insert(
+      BARBERS.flatMap((b, i) =>
+        b.days.map((weekday) => ({
+          business_id: biz.id,
+          user_id: barberIds[i],
+          weekday,
+          start_time: b.from,
+          end_time: b.to,
+        })),
+      ),
+    );
+  }
+
+  const { count: bookingCount } = await admin
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", biz.id);
+  if (!bookingCount) {
+    const { data: services } = await admin.from("services").select("*").eq("business_id", biz.id);
+    const svc = (name: string) => services!.find((s) => s.name === name)!;
+    const today = localDateString(new Date(), TZ);
+    const tomorrow = addDays(today, 1);
+    const plan = [
+      { day: today, time: "10:00", barber: 0, service: "Haircut", name: "Awang", status: "completed" },
+      {
+        day: today,
+        time: "11:00",
+        barber: 0,
+        service: "Haircut + Beard",
+        name: "Dayang Nur",
+        status: "no_show",
+      },
+      { day: today, time: "15:00", barber: 0, service: "Haircut", name: "Haji Osman", status: "confirmed" },
+      {
+        day: today,
+        time: "17:00",
+        barber: 1,
+        service: "Kids Haircut",
+        name: "Adik Irfan",
+        status: "confirmed",
+      },
+      { day: tomorrow, time: "10:30", barber: 0, service: "Haircut", name: "Ah Kow", status: "pending" },
+      {
+        day: tomorrow,
+        time: "14:00",
+        barber: 1,
+        service: "Haircut + Beard",
+        name: "Faizal",
+        status: "pending",
+      },
+    ] as const;
+    let seq = 0;
+    for (const [i, p] of plan.entries()) {
+      seq++;
+      const s = svc(p.service);
+      const start = localToInstant(p.day, p.time, TZ);
+      const end = new Date(start.getTime() + s.duration_minutes * 60_000);
+      const { error: be } = await admin.from("bookings").insert({
+        business_id: biz.id,
+        seq,
+        booking_no: `GD-B${String(seq).padStart(4, "0")}`,
+        service_id: s.id,
+        service_name: s.name,
+        duration_minutes: s.duration_minutes,
+        buffer_minutes: s.buffer_minutes,
+        price_cents: s.price_cents,
+        currency: "BND",
+        member_id: barberIds[p.barber],
+        customer_name: p.name,
+        customer_phone: `+67382220${String(i + 1).padStart(2, "0")}`,
+        start_at: start.toISOString(),
+        end_at: end.toISOString(),
+        blocked_until: new Date(end.getTime() + s.buffer_minutes * 60_000).toISOString(),
+        booking_date: p.day,
+        status: p.status,
+        token: randomToken(),
+        source: "online",
+      });
+      if (be) throw be;
+    }
+    await admin.from("booking_counters").upsert({ business_id: biz.id, last_seq: seq });
+  }
+  return biz.id;
 }
 
 main().catch((error) => {

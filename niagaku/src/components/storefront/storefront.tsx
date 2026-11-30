@@ -161,7 +161,10 @@ export function Storefront({ catalog, opensAt }: { catalog: Catalog; opensAt: st
         lines={lines}
         onLinesChange={setLines}
         currency={business.currency}
-        isOpen={business.is_open}
+        canAsap={business.is_open && business.allow_asap}
+        canPreorder={business.has_slots}
+        timezone={business.timezone}
+        today={business.today}
         opensAt={opensAt}
         placed={placed}
         onPlaced={(order) => {

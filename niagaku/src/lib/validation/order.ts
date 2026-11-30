@@ -32,6 +32,11 @@ export const checkoutSchema = z
       .max(300, "At most 300 characters")
       .nullish()
       .transform((v) => v || null),
+    /** Pre-order slot start (ISO). Empty = as soon as possible. */
+    scheduled_for: z
+      .union([z.literal(""), z.iso.datetime({ offset: true })])
+      .nullish()
+      .transform((v) => v || null),
   })
   .superRefine((value, ctx) => {
     if (value.fulfilment === "delivery" && !value.address) {

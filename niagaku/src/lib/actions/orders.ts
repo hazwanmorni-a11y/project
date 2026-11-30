@@ -22,7 +22,8 @@ type PlacedOrder = {
   fulfilment: Fulfilment;
   address: string | null;
   notes: string | null;
-  business: { name: string; whatsapp_number: string };
+  scheduled_for: string | null;
+  business: { name: string; whatsapp_number: string; timezone: string };
 };
 
 /** Map place_order() error codes to friendly, translated messages. */
@@ -42,6 +43,14 @@ async function checkoutError(message: string | undefined) {
       return fail(t("rateLimited"));
     case "busy":
       return fail(t("busy"));
+    case "slot_full":
+      return fail(t("slotFull"), { scheduled_for: t("slotFull") });
+    case "slot_unavailable":
+      return fail(t("slotUnavailable"), { scheduled_for: t("slotUnavailable") });
+    case "asap_disabled":
+      return fail(t("asapDisabled"), { scheduled_for: t("asapDisabled") });
+    case "ordering_disabled":
+      return fail(t("notFound"));
     case "invalid":
       if (name === "customer_phone") return fail(t("phone"), { customer_phone: t("phone") });
       if (name === "address") return fail(t("address"), { address: t("address") });
@@ -86,6 +95,8 @@ export async function placeOrderAction(
     customer_name: order.customer_name,
     notes: order.notes,
     status_url: statusUrl,
+    scheduled_for: order.scheduled_for,
+    timezone: order.business.timezone,
   });
   return {
     ok: true,
